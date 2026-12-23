@@ -40,10 +40,10 @@ T.anim.define({
 "Passada com halteres": {
   vista: { giro: 22, alto: 8 }, ritmo: { sobe: 1.9, desce: 2.4 }, musculos: { quadriceps: 1, gluteo: .8 }, eq: [["halteres", { eixo: [1, 0, 0] }]],
   poses: [{ quadril: [43, 51, 0], tronco: 7, pescoco: -4, pernaD: { pe: [94, 0, 10], ponta: true, sola: 0, joelho: [1, .3, .15] }, pernaE: { pe: [13, 0, 10], ponta: true, sola: -52, joelho: [1, .2, 0] }, braco: { ang: [2, 60], cot: 6 } },
-    { quadril: [38, 63, 0], pernaE: { sola: -42 } },
-    { quadril: [34, 71, 0], tronco: 5, pernaD: { pe: [93, .3, 10] }, pernaE: { sola: -28 } },
-    { quadril: [22, 82, 0], pernaD: { pe: [76, 8, 10], sola: 4 }, pernaE: { sola: -10 } },
-    { quadril: [7, 90, 0], tronco: 2, pernaD: { pe: [44, 12, 10], sola: -4 }, pernaE: { sola: 0 } },
+    { quadril: [39.5, 62.5, 0], tronco: 6.5, pernaE: { sola: -40 } },
+    { quadril: [33.2, 72.8, 0], tronco: 5.4, pernaD: { pe: [92, .8, 10], sola: 2 }, pernaE: { sola: -26 } },
+    { quadril: [23.4, 81.2, 0], tronco: 4, pernaD: { pe: [75, 7, 10], sola: 5 }, pernaE: { sola: -12 } },
+    { quadril: [11.6, 88, 0], tronco: 2, pernaD: { pe: [45, 9.5, 10], sola: -3 }, pernaE: { sola: -3 } },
     { quadril: [0, 92.6, 0], tronco: 0, pescoco: 0, pernaD: { pe: [13, 0, 10], sola: 0 } }] },
 "Cadeira flexora": {
   vista: { giro: -20, alto: 3 }, quadroMini: [-74, -139, 96, 3], ritmo: { cima: 1 }, musculos: { posterior: 1 },

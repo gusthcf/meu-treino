@@ -1,21 +1,34 @@
 // Animações que não são exercício: corrida, caminhada, descanso, comemoração e em pé
 {
-const perna = (e, j, s) => ({ ang: [e, 0], joe: j, sola: s }), braco = (e, c, d = .25) => ({ ang: [e, 0], cot: c, dobra: [1, .3, -d] });
+// Passada: 20 poses por ciclo, uma perna meia volta atrás da outra. O pé apoiado anda para trás com velocidade constante, como numa esteira,
+// rola do calcanhar à ponta e só sai do chão pelos dedos; no ar, "voo" dá o caminho do tornozelo [x, y, inclinação da sola]. O joelho e o quadril saem dos ossos.
+const N = 20, g = Math.PI / 180, { sin, cos, PI } = Math, onda = (k, fase) => cos(2 * PI * (k / N - fase));
+const passada = ({ chega, passo, sola, voo, z, corpo }) => {
+  const n = sola.length, pe = k => { k = (k + N) % N; let x, y, s;
+    if (k < n) { s = sola[k]; x = chega - passo * k / (n - 1); y = s > 0 ? 18 * sin(s * g) : -5 * sin(s * g); } // no chão: a bola do pé; sobra a altura do calcanhar ou do dedo que gira
+    else { const [ax, ay, as] = voo[k - n]; s = as; x = ax + 8 * sin(s * g) + 13 * cos(s * g); y = ay - 8 * cos(s * g) + 13 * sin(s * g); }
+    return { pe: [x, y, z], ponta: true, sola: s, abre: 5, joelho: [1, .25, .06] }; };
+  return Array.from({ length: N }, (_, k) => ({ ...corpo(k), pernaD: pe(k), pernaE: pe(k + N / 2) }));
+};
+// Braço solto do ombro, contrário à perna do mesmo lado; o cotovelo chega um pouco depois
+const braco = (k, meio, vai, cot, abre, atraso) => ({ ang: [meio - vai * onda(k, atraso), 0], cot: cot - abre * onda(k, atraso + .06), dobra: [1, .3, -.25] });
 T.anim.define({
-"Corrida": { vista: "lado", ciclo: .72, espelha: 1, musculos: { quadriceps: .6, posterior: .6, panturrilha: 1 }, poses: [
-  { pisa: 1, voo: 1, quadril: [0, 90, 0], tronco: 9, torce: 7, pescoco: -5, pernaD: perna(27, 16, 8), pernaE: perna(-14, 62, -70), bracoD: braco(-42, 88), bracoE: braco(26, 98) },
-  { voo: 1.4, torce: 4, pernaD: perna(9, 34, 0), pernaE: perna(12, 104, -64), bracoD: braco(-28, 90), bracoE: braco(12, 94) },
-  { voo: 0, torce: 0, pernaD: perna(-10, 24, -18), pernaE: perna(40, 98, -24), bracoD: braco(-4, 94), bracoE: braco(-10, 90) },
-  { voo: 3.4, torce: -5, pernaD: perna(-24, 18, -52), pernaE: perna(48, 58, 4), bracoD: braco(16, 97), bracoE: braco(-32, 88) }] },
-"Caminhada": { vista: "lado", ciclo: 1.05, espelha: 1, musculos: { panturrilha: 1, quadriceps: .5, gluteo: .5 }, poses: [
-  { pisa: 1, quadril: [0, 90, 0], tronco: 3, torce: 5, pernaD: perna(24, 6, 16), pernaE: perna(-13, 24, -34), bracoD: braco(-22, 16), bracoE: braco(20, 26) },
-  { torce: 3, pernaD: perna(15, 17, 0), pernaE: perna(0, 55, -48), bracoD: braco(-15, 16), bracoE: braco(13, 24) },
-  { torce: 0, pernaD: perna(3, 8, 0), pernaE: perna(20, 58, -14), bracoD: braco(-2, 18), bracoE: braco(0, 20) },
-  { torce: -3, pernaD: perna(-9, 5, -8), pernaE: perna(29, 24, 12), bracoD: braco(11, 23), bracoE: braco(-13, 17) }] },
-"Descanso sentado": { vista: "lado", ritmo: { sobe: 1.9, cima: .1, desce: 1.9, baixo: .1 }, eq: [["banco", { x: -24, y: 45, comp: 6, assento: 58 }]],
-  poses: [{ quadril: [0, 56, 0], tronco: 27, toracica: 12, pescoco: 12, perna: { pe: [44, 0, 15] }, braco: { mao: [44, 63, 15], cotovelo: [-.4, -1, .6] } }, { tronco: 24, toracica: 8, pescoco: 8, escapula: [0, 1.2] }] },
-"Comemoração": { vista: "tres quartos", rapido: 1, seq: [[0, 1, .5, 0], [1, 2, .32, 0], [2, 1, .32, 0], [1, 2, .32, 0], [2, 1, .32, .5], [1, 0, .7, .9]],
-  poses: [{ quadril: [0, 90, 0], tronco: 4, perna: { pe: [0, 0, 14], abre: 14 }, braco: { ang: [14, 70], cot: 30 } }, { quadril: [0, 91.8, 0], tronco: -3, toracica: -6, pescoco: -8, braco: { ang: [148, 66], cot: 22 } }, { quadril: [0, 90, 0], tronco: -1, braco: { ang: [138, 72], cot: 52 } }] },
-"Em pé": { vista: "tres quartos", ritmo: { sobe: 1.9, cima: .1, desce: 1.9, baixo: .1 }, poses: [{ quadril: [0, 91.8, 0], perna: { pe: [0, 0, 12], abre: 14 }, braco: { ang: [6, 62], cot: 14 } }, { toracica: -2, escapula: [0, 1.2], braco: { ang: [8, 66], cot: 15 } }] },
+"Corrida": { vista: "lado", solta: 2, ciclo: .72, musculos: { quadriceps: .6, posterior: .6, panturrilha: 1 }, poses: passada({
+  chega: 35, passo: 75, z: 5, sola: [8, 1, 0, 0, -4, -14, -31, -52],
+  voo: [[-47, 25, -70], [-49, 32.2, -84], [-46.5, 37.5, -92], [-40, 40.5, -94], [-30, 41, -88], [-18, 38, -76], [-5, 32.5, -59], [9, 26, -39], [21, 20, -19], [28.5, 16, -3], [30.5, 13.2, 7], [27.5, 11, 10]],
+  corpo: k => ({ quadril: [0, 87.7 + 3 * cos(4 * PI * (k / N - .405)), .8 * onda(k, .18)], tronco: 8 + 1.2 * cos(4 * PI * (k / N - .3)), pescoco: -5 - 1.2 * cos(4 * PI * (k / N - .36)), bacia: [-6 * onda(k, -.06), -2.4 * onda(k, .2)], torce: 9 * onda(k, -.03), bracoD: braco(k, -13, 29, 97, 8, -.03), bracoE: braco(k + N / 2, -13, 29, 97, 8, -.03) }) }) },
+"Caminhada": { vista: "lado", solta: 1, ciclo: 1.05, musculos: { panturrilha: 1, quadriceps: .5, posterior: .5 }, poses: passada({
+  chega: 43, passo: 80, z: 6, sola: [20, 9, 1, 0, 0, 0, 0, 0, -2, -7, -14, -27, -46],
+  voo: [[-38.5, 22.3, -60], [-29.5, 22.8, -54], [-15, 19.2, -36], [1.5, 14.4, -15], [16, 12, 2], [26.5, 12, 14], [30.5, 11.2, 20]],
+  corpo: k => ({ quadril: [0, 89.7 - 1.5 * cos(4 * PI * (k / N - .04)), 1.6 * onda(k, .28)], tronco: 3 + .8 * cos(4 * PI * (k / N - .06)), pescoco: -2 - .8 * cos(4 * PI * (k / N - .1)), bacia: [-5 * onda(k, -.02), -3 * onda(k, .16)], torce: 6 * onda(k, 0), bracoD: braco(k, -2, 19, 20, 7, .01), bracoE: braco(k + N / 2, -2, 19, 20, 7, .01) }) }) },
+// Parados: duas respirações por ciclo, com o peso passando de um lado para o outro devagar
+"Descanso sentado": { vista: "lado", solta: 1, ciclo: 7.2, eq: [["banco", { x: -24, y: 45, comp: 6, assento: 58 }]],
+  poses: Array.from({ length: 8 }, (_, k) => { const ar = (1 - cos(PI * k / 2)) / 2, v = sin(PI * k / 4); return { quadril: [0, 56, 0], tronco: 27.5 - 3.4 * ar + .8 * v, toracica: 12 - 4.5 * ar, pescoco: 11 - 3 * ar - 1.6 * v, cabeca: 1.5 * v, dobra: 1.2 * v, ar: ar * 1.8, escapula: [0, 1.5 * ar], perna: { pe: [44, 0, 15] }, braco: { mao: [44, 63, 15], cotovelo: [-.4, -1, .6] } }; }) },
+"Comemoração": { vista: "tres quartos", solta: 2, rapido: 1, seq: [[0, 1, .36, 0], [1, 3, .56, .04], [3, 2, .36, 0], [2, 3, .34, .04], [3, 2, .36, 0], [2, 3, .36, .8], [3, 0, .9, .7]],
+  poses: [{ quadril: [0, 90.6, 0], tronco: 3, perna: { pe: [13, 0, 15], abre: 14, ponta: true, sola: 0, joelho: [1, .3, .3] }, braco: { ang: [10, 66], cot: 22 } },
+    { quadril: [-6, 80, 0], tronco: 15, pescoco: -9, braco: { ang: [-20, 40], cot: 34 } },
+    { quadril: [0, 89.4, 0], tronco: 1, toracica: -4, pescoco: -7, perna: { sola: 0 }, braco: { ang: [134, 72], cot: 66 } },
+    { quadril: [2.5, 95.4, 0], tronco: -3, toracica: -8, pescoco: -10, perna: { sola: -22 }, braco: { ang: [156, 62], cot: 12 } }] },
+"Em pé": { vista: "tres quartos", solta: 1, ciclo: 8, poses: Array.from({ length: 8 }, (_, k) => { const ar = (1 - cos(PI * k / 2)) / 2, v = sin(PI * k / 4), w = cos(PI * k / 4); return { quadril: [.3 * w, 91.4, 1.1 * v], tronco: .5 - .5 * w, bacia: [0, 1.1 * v], dobra: -1.1 * v, toracica: -2 * ar, pescoco: -1 + 1.2 * ar, cabeca: .8 * w, ar: ar * 1.4, escapula: [0, .9 * ar], perna: { pe: [0, 0, 12], abre: 14 }, braco: { ang: [6 + 1.6 * ar, 62 + 4 * ar], cot: 14 + 1.5 * ar } }; }) },
 });
 }

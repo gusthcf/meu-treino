@@ -31,10 +31,10 @@ T.anim.define({
   poses: [{ quadril: [-3, 73.5, 0], tronco: 2, perna: { ang: [2, 0], joe: 92, tornozelo: 30 }, braco: { mao: [0, 189, 26], cotovelo: [.3, -1, .8] } }, { quadril: [-8, 134, 0], tronco: -8, pescoco: -2, escapula: [-3, -4], braco: { cotovelo: [-.3, -1, .7] } }] },
 "Puxada unilateral na polia": {
   soLado: "D", vista: { giro: -46, alto: 10 }, musculos: { costas: 1, biceps: .6, "ombro atras": .35 }, eq: [["assento", { x: 4, y: 47, comp: 34, rolos: [31, 66] }], ["polia", { de: [27, 214, 14], torre: 66, alt: 220, pega: "alca", mao: "D" }]],
-  poses: [{ quadril: [0, 57, 0], tronco: -4, pescoco: -4, escapulaD: [0, 0], escapulaE: [0, 0], perna: { pe: [44, 0, 15] }, bracoE: { mao: [27, 72, 15], cotovelo: [-.5, -1, .7] }, bracoD: { mao: [19, 169.5, 15], cotovelo: [.6, -.4, 1] } }, { tronco: -8, toracica: -5, escapulaD: [-3, -5], bracoD: { mao: [11, 92, 26], cotovelo: [-1, -1, .3] } }] },
+  poses: [{ quadril: [0, 57, 0], tronco: -4, pescoco: -4, escapulaD: [0, 0], escapulaE: [0, 0], perna: { pe: [44, 0, 15] }, bracoE: { mao: [27, 72, 15], cotovelo: [-.5, -1, .7] }, bracoD: { mao: [19, 169.5, 15], cotovelo: [.35, -.6, 1] } }, { tronco: -9, toracica: -5, escapulaD: [-3, -5], bracoD: { mao: [17, 98, 25], cotovelo: [-.5, -1, .6] } }] },
 "Crossover na polia": {
-  vista: { giro: 76, alto: 12 }, musculos: { peito: 1, "ombro frente": .5 }, eq: [["polia", { de: [-14, 174, 92], torre: -14, tz: 106, alt: 184, soGrande: 1, mao: "D" }], ["polia", { de: [-14, 174, -92], torre: -14, tz: -106, alt: 184, soGrande: 1, mao: "E" }]],
-  poses: [{ quadril: [0, 87, 0], tronco: 12, pescoco: -8, pernaD: { pe: [26, 0, 14] }, pernaE: { pe: [-22, 0, 14], sola: -20, ponta: true }, braco: { ang: [84, 98], cot: 24, dobra: [1, 0, 0] } }, { braco: { ang: [82, 5], cot: 26, dobra: [0, 0, -1] } }] },
+  vista: { giro: 78, alto: 12 }, musculos: { peito: 1, "ombro frente": .5 }, eq: [["polia", { de: [-14, 174, 92], torre: -14, tz: 106, alt: 184, soGrande: 1, mao: "D" }], ["polia", { de: [-14, 174, -92], torre: -14, tz: -106, alt: 184, soGrande: 1, mao: "E" }]],
+  poses: [{ quadril: [0, 87, 0], tronco: 12, pescoco: -8, pernaD: { pe: [26, 0, 14] }, pernaE: { pe: [-22, 0, 14], sola: -20, ponta: true }, braco: { ang: [86, 98], cot: 24, dobra: [1, 0, 0] } }, { braco: { ang: [74, 5], cot: 25, dobra: [0, 0, -1] } }] },
 "Voador": {
   vista: { giro: 58, alto: 13 }, musculos: { peito: 1, "ombro frente": .4 }, eq: [["assento", { x: 8, y: 47, comp: 34, encosto: 88, enc: 74 }], ["voador", { eixo: [-4, 160], z: 14, poste: -36 }]],
   poses: [{ quadril: [0, 57, 0], tronco: -3, perna: { pe: [44, 0, 17] }, braco: { ang: [82, 94], cot: 24, dobra: [1, 0, 0] } }, { braco: { ang: [82, 2], cot: 24, dobra: [0, 0, -1] } }] },
