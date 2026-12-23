@@ -72,7 +72,7 @@ const titulo = (marco) => { const r = s.run; if (marco) return { sobre: nomeT(s.
   if (parcial) return { h: E(nomeT(s.t)) + "<br>em parte" }; if (r?.teste) { const m = plano().meta; return { h: m && r.teste.seg <= m.seg ? "Meta<br>batida" : "Teste<br>feito" }; }
   return { h: E(s.t === "L" ? "Corrida leve" : nomeT(s.t)) + "<br>" + (r ? "feita" : "feito") }; };
 const monta = () => { H = S().logs(); s = H.find(l => l.id === args.id); if (!s) return T.vai("hoje");
-  const x = T.hist.sessao(s), marco = T.hist.marco(s, H), antigo = !args.fresco; parcial = s.run ? !!s.run.parcial : !!x.de && x.series < x.de * .75; nova = args.fresco;
+  const x = T.hist.sessao(s), marco = T.hist.marco(s, T.regras.comMarcados(S().estado, H)), antigo = !args.fresco; parcial = s.run ? !!s.run.parcial : !!x.de && x.series < x.de * .75; nova = args.fresco;
   const festa = nova && !parcial, t = titulo(nova && !parcial ? marco : null), marcoTxt = marco && !t.marco ? '<p class="re-marco">' + T.ic("medalha", 24) + "Este foi o treino número " + marco + "</p>" : "";
   root.dataset.e = s.run ? "P" : s.t; root.classList.toggle("re-novo", nova); root.classList.toggle("re-parte", parcial);
   root.innerHTML = '<section class="re-hero sangra"><div data-pl></div>' + (antigo ? '<button class="co-voltar" data-faz="sai">' + T.ic("volta") + "Voltar</button>" : "") +

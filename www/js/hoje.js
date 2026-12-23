@@ -18,8 +18,8 @@ const aberto = () => { const c = est().cur; return c && palcoDe(c.t) === sel ? c
 
 // Embaixo de cada miniatura: feito nesta semana mostra o dia; o resto, quando deve ser
 const DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
-const rotulos = (logs, hoje) => { const seg = T.data2(hoje); seg.setDate(seg.getDate() - (seg.getDay() + 6) % 7); const ini = T.hoje(seg), O = ordem(), r = {};
-  const w = R.semana(est(), logs, hoje); for (const t of O) { const u = logs.find(l => l.d >= ini && l.t === t), n = u && T.dias(u.d, hoje), x = w.dias.find(y => y.t === t), q = x ? T.dias(hoje, x.d) : 9;
+const rotulos = (logs, hoje) => { const O = ordem(), r = {};
+  const w = R.semana(est(), logs, hoje); for (const t of O) { const u = w.dias.filter(y => y.feito.includes(t)).at(-1), n = u && T.dias(u.d, hoje), x = w.dias.find(y => y.t === t), q = x ? T.dias(hoje, x.d) : 9;
     r[t] = u ? { txt: n === 0 ? "hoje" : n === 1 ? "ontem" : DIAS[T.data2(u.d).getDay()], feito: true } : { txt: q === 0 ? "hoje" : q === 1 ? "amanhã" : q < 7 ? DIAS[T.data2(x.d).getDay()] : "depois", feito: false }; }
   return r; };
 
