@@ -234,8 +234,16 @@ const R = T.regras = {
       v += cobre(l.map(x => x[0]).sort().join("").split("")); if (v > nota + 1e-9) { nota = v; melhor = lugar.slice(); } };
     const anda = (i, usa, vagos) => { if (i === livres.length) return avalia(); for (const t of restam) if (!usa.has(t)) { usa.add(t); lugar[i] = t; anda(i + 1, usa, vagos); usa.delete(t); lugar[i] = null; } if (vagos > 0) { lugar[i] = null; anda(i + 1, usa, vagos - 1); } };
     if (livres.length) anda(0, new Set(), folga); return melhor || []; },
-  // Como está a semana de `hoje`. Sem resposta, supõe os dias seguidos a partir de hoje, sem domingo, até a meta
-  semana(e, logs = [], hoje = T.hoje()) { return mSemana(e, logs, hoje, () => { const seg = segunda(hoje), S = e.semana?.ini === seg ? e.semana : null, fora = d => (e.fora || []).some(f => d >= f.de && d <= f.ate), L7 = Array.from({ length: 7 }, (_, i) => somaDias(seg, i)), ts = d => logs.filter(l => l.d === d).sort(recente).reverse().map(l => l.t), foi = d => ts(d).some(t => t !== "L");
+  // Dias marcados para a semana de seg: os escolhidos nela ou, se nada foi dito, os de costume. null = nunca respondeu
+  diasDa(e, seg) { if (e.semana?.ini === seg) return e.semana.dias; if (!e.habito?.length) return null; return R.diasProvaveis(e, seg).filter(d => !(e.fora || []).some(f => d >= f.de && d <= f.ate)); },
+  // Se `dias` virar costume: o que já passou nesta semana fica como era
+  habitoDe(e, dias, hoje = T.hoje()) { const ini = segunda(hoje); return [...new Set([...(e.habito?.length ? e.habito : [0, 1, 2, 3, 4, 5]).filter(n => somaDias(ini, n) < hoje), ...dias.map(d => T.dias(ini, d))])].sort(); },
+  // Os dias que sobram se hoje não der, e o primeiro dia livre depois, para quem quiser compensar
+  semHoje(e, logs, hoje = T.hoje()) { const w = R.semana(e, logs, hoje), feitos = w.dias.filter(x => x.feito.some(t => t !== "L")).map(x => x.d), nunca = !w.definida, dom = w.dias[6].d;
+    const resto = nunca ? R.diasProvaveis(e, w.ini).filter(d => d > hoje && !(e.fora || []).some(f => d >= f.de && d <= f.ate)).slice(0, Math.max(0, (e.meta || 5) - feitos.length)) : w.dias.filter(x => x.d > hoje && x.quer).map(x => x.d);
+    return { dias: [...feitos, ...resto], livre: w.dias.find(x => x.d > hoje && x.d <= dom && !resto.includes(x.d) && !feitos.includes(x.d))?.d || null }; },
+  // Como está a semana de `hoje`. Se a pessoa nunca respondeu, supõe os dias seguidos a partir de hoje, sem domingo, até a meta
+  semana(e, logs = [], hoje = T.hoje()) { return mSemana(e, logs, hoje, () => { const seg = segunda(hoje), dd = R.diasDa(e, seg), S = dd && { dias: dd }, fora = d => (e.fora || []).some(f => d >= f.de && d <= f.ate), L7 = Array.from({ length: 7 }, (_, i) => somaDias(seg, i)), ts = d => logs.filter(l => l.d === d).sort(recente).reverse().map(l => l.t), foi = d => ts(d).some(t => t !== "L");
     const nf = L7.filter(foi).length, livres = S ? S.dias.filter(d => d >= hoje && !foi(d)).sort() : R.diasProvaveis(e, seg).filter(d => d >= hoje && !foi(d) && !fora(d)).slice(0, Math.max(0, (e.meta || 5) - nf)), lugar = R.distribui(e, logs, livres, seg);
     const dias = L7.map(d => { const i = livres.indexOf(d); return { d, hoje: d === hoje, passou: d < hoje, feito: ts(d), t: i < 0 ? null : lugar[i] || null, quer: S ? S.dias.includes(d) : i >= 0, livre: i >= 0 && !lugar[i], leve: false }; });
     // Corrida leve: extra, depois do Superior ou de outro treino sem pernas, nunca colada na corrida principal
@@ -295,7 +303,7 @@ const Hi = T.hist = {
       return { nome: n, grupo: R.ex(n).grupo, vezes: H.length, ultima: { d: u.l.d, kg: w.kg, reps: w.reps }, tendencia, unidade, inv, y: pontos.map(p => p.y).filter(num).slice(-12) }; };
     return { atual: daFicha.filter(n => m.has(n)).map(item), antigos: [...m.keys()].filter(n => !daFicha.includes(n)).map(item).sort((a, b) => a.ultima.d < b.ultima.d ? 1 : -1), semRegistro: daFicha.filter(n => !m.has(n)) }; },
   frequencia(logs, e, hoje = T.hoje()) { const { dias, contam, foi, desde } = idas(logs), ts = d => (dias.get(d) || []).map(l => l.t), fora = d => (e.fora || []).some(f => d >= f.de && d <= f.ate), seg = segunda(hoje);
-    const semana = Array.from({ length: 7 }, (_, i) => somaDias(seg, i)), noDia = (s, i = 0) => { let n = 0; for (; i < 7; i++) if (foi.has(somaDias(s, i))) n++; return n; }, feitos = noDia(seg), meta = e.semana?.ini === seg ? Math.max(1, e.semana.dias.length) : e.meta || 5;
+    const semana = Array.from({ length: 7 }, (_, i) => somaDias(seg, i)), noDia = (s, i = 0) => { let n = 0; for (; i < 7; i++) if (foi.has(somaDias(s, i))) n++; return n; }, feitos = noDia(seg), meta = Math.max(1, R.diasDa(e, seg)?.length ?? (e.meta || 5));
     const noMes = (a, m) => { const p = `${a}-${String(m).padStart(2, "0")}-`; let n = 0; for (const d of foi) if (d.startsWith(p)) n++; return n; }, [ano, mes] = hoje.split("-").map(Number), [ya, ma] = mes === 1 ? [ano - 1, 12] : [ano, mes - 1];
     // Semanas para trás a partir de `ini`: fica de fora a que é anterior ao começo e a que ele avisou que não viria
     const vale = s => desde && s >= segunda(desde) && (noDia(s) > 0 || !Array.from({ length: 7 }, (_, i) => somaDias(s, i)).some(fora));
@@ -416,9 +424,11 @@ T.store = {
   apagaMed(d) { if (!guarda.med[d]) return; delete guarda.med[d]; estado.peso = null; estado.peso = pesoAtual(); mudou(true); },
   // Primeiro uso. Pulou a pergunta: nível 2, ou o ponto em que já estava, se veio da versão antiga
   comeca({ nv, meta } = {}) { if (num(nv) || !estado.tot) { estado.nv = entre(nv, 0, 3, 2); estado.tot0 = estado.tot; } if (num(meta)) estado.meta = entre(meta, 3, 6, 5); estado.comecou = true; if (num(nv) || !estado.tot) estado.visto.volta = { em: Date.now() }; mudou(); },
-  // Dias em que a pessoa vai nesta semana. Os já feitos entram sozinhos; os escolhidos viram a sugestão da próxima
-  planeja(dias, hoje = T.hoje()) { const ini = segunda(hoje), fim = somaDias(ini, 6), feitos = T.store.logs().filter(l => l.t !== "L" && l.d >= ini && l.d <= fim).map(l => l.d), l = [...new Set([...feitos, ...dias.filter(d => ehData(d) && d >= ini && d <= fim)])].sort(); estado.semana = { ini, dias: l }; estado.visto.sem = ini;
-    if (l.length > 1) estado.habito = [...new Set([...(estado.habito.length ? estado.habito : [0, 1, 2, 3, 4, 5]).filter(n => somaDias(ini, n) < hoje), ...l.map(d => T.dias(ini, d))])].sort(); mudou(); },
+  // Dias em que a pessoa vai nesta semana. Os já feitos entram sozinhos. Com `repete`, viram o costume das próximas
+  planeja(dias, hoje = T.hoje(), repete = !estado.habito.length) { const ini = segunda(hoje), fim = somaDias(ini, 6), feitos = T.store.logs().filter(l => l.t !== "L" && l.d >= ini && l.d <= fim).map(l => l.d), l = [...new Set([...feitos, ...dias.filter(d => ehData(d) && d >= ini && d <= fim)])].sort(); estado.semana = { ini, dias: l }; estado.visto.sem = ini;
+    if (repete && l.length) estado.habito = R.habitoDe(estado, l.filter(d => d >= hoje || feitos.includes(d)), hoje); mudou(); },
+  // Hoje não vai dar: tira o dia e, se quiser, põe outro no lugar. Só vale para esta semana
+  folgaHoje(outro, hoje = T.hoje()) { const x = R.semHoje(estado, T.store.logs(), hoje); T.store.planeja([...x.dias, ...(outro ? [outro] : [])], hoje, false); },
   poeMeta(n) { estado.meta = entre(n, 3, 6, estado.meta); mudou(); },
   aceitaVolta(v) { R.aceitaVolta(estado, v); mudou(); },
   aceitaCorrida(v) { R.aceitaCorrida(estado, v); mudou(); },
@@ -445,6 +455,6 @@ T.store = {
   ouve(fn) { ouvintes.add(fn); return () => ouvintes.delete(fn); },
   situacao: () => sit,
   // Tudo que altera algo. js/plataforma.js envolve cada uma para marcar avisos e guardar a cópia nativa
-  ESCRITAS: ["muda", "grava", "apagaLog", "mudaLog", "gravaMed", "apagaMed", "comeca", "poeMeta", "planeja", "aceitaVolta", "aceitaCorrida", "pulaLeve", "escolhe", "poePasso", "marcaFora", "tiraFora", "vi", "novaFicha", "fichaPadrao"],
+  ESCRITAS: ["muda", "grava", "apagaLog", "mudaLog", "gravaMed", "apagaMed", "comeca", "poeMeta", "planeja", "folgaHoje", "aceitaVolta", "aceitaCorrida", "pulaLeve", "escolhe", "poePasso", "marcaFora", "tiraFora", "vi", "novaFicha", "fichaPadrao"],
 };
 }
