@@ -32,7 +32,7 @@ const acoes = {
   segue, pula: () => acaba(true), volta: () => mostra(i - 1, -1),
   nivel(b) { resp.nv = +b.dataset.nv; for (const x of b.parentNode.children) x.setAttribute("aria-pressed", x === b); const eu = i; setTimeout(() => { if (root?.isConnected && T.tela() === "inicio" && i === eu) segue(); }, T.calmo() ? 0 : 160); },
   meta(b) { resp.meta = +b.dataset.n; for (const x of b.parentNode.children) x.setAttribute("aria-pressed", x === b); root.querySelector(".in-sem").innerHTML = semana(resp.meta); },
-  som(b) { resp.som = b.dataset.k; root.querySelector("[data-d]").textContent = dica(); T.som.acorda(); resp.som === "voz" ? T.corrida.fala("Trote leve, 1 minuto, a 6,5 por hora.") : resp.som === "bipe" && T.som.toca("troca"); },
+  som(b) { resp.som = b.dataset.k; root.querySelector("[data-d]").textContent = dica(); T.som.acorda(); resp.som === "voz" ? T.voz.exemplo() : resp.som === "bipe" && T.som.toca("troca"); },
 };
 T.telas.inicio = {
   render(r) { root = r; pal = null; const e = S().estado, antigo = S().logs().length > 0 || e.tot > 0; resp = { nv: null, meta: e.meta || 5, som: e.visto?.corridaSom || "bipe" };

@@ -173,7 +173,7 @@ T.kg = (kg, nome) => { const inv = nome && T.regras?.inverso?.(nome); return kg 
 
 // ---------- Som: T.som.acorda() dentro de um toque; T.som.toca("fim" | "troca" | "conta" | "feito" | "festa"). Só soa com o app na tela ----------
 let ac; const nota = (f, t, d = .16, v = .35) => { const o = ac.createOscillator(), g = ac.createGain(), z = ac.currentTime + t; o.frequency.value = f; o.connect(g); g.connect(ac.destination); g.gain.setValueAtTime(0, z); g.gain.linearRampToValueAtTime(v, z + .01); g.gain.exponentialRampToValueAtTime(.001, z + d); o.start(z); o.stop(z + d + .02); };
-T.som = { acorda() { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== "running") ac.resume().catch(() => {}); } catch {} },
+T.som = { acorda() { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== "running") ac.resume().catch(() => {}); return ac; } catch {} },
   toca(q) { try { if (!ac || ac.state !== "running") return; if (q === "conta") nota(660, 0, .09, .2); else if (q === "feito") nota(988, 0, .1, .16); else if (q === "troca") { nota(880, 0); nota(1175, .18, .25); } else if (q === "festa") { nota(784, 0, .2); nota(988, .14, .2); nota(1175, .28, .2); nota(1568, .42, .5); } else { nota(880, 0); nota(880, .22); nota(1318, .44, .4); } } catch {} } };
 // Tela acesa durante treino e corrida: T.acesa(true | false)
 let trava, quer = false; T.acesa = async on => { quer = on; try { if (on && !trava) { const t = await navigator.wakeLock.request("screen"); if (!quer || trava) return void t.release(); trava = t; t.onrelease = () => { if (trava === t) trava = null; }; } else if (!on && trava) { await trava.release(); trava = null; } } catch {} };

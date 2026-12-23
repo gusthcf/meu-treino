@@ -36,7 +36,7 @@ const avisos = () => { const logs = S.logs(), c = est().cur, a = [], ab = aberto
   const h = T.hoje(), dh = logs.filter(l => l.d === h);
   if (sel === "P" && dh.some(l => l.t === "P") || dh.some(l => l.t === sel)) a.push(nota(`${nome(sel)} já ${corre(sel) ? "feita" : "feito"} hoje.`, null, "ok"));
   else { const al = R.alerta(corre(sel) ? tipo : sel, logs); if (al) a.push(nota(X(al.replace(/\. O ideal/, ". O ideal")))); else if (dh.length && sel !== "P" && hojeSem().leve) a.push(nota("Musculação feita. Tem fôlego para uma corrida leve?", "leve", "corre")); }
-  const fa = T.semana.faltou(); if (fa) a.push(nota(`${maius(T.semana.nomeDia(fa))} ficou sem treino. Já refiz o resto da semana.`, "semana", "calendario")); else if (!c && hojeSem().t && !dh.some(l => l.t !== "L") && palcoDe(hojeSem().t) === sel) a.push(nota("Não vai dar hoje?", "folga", "calendario"));
+  const fa = T.semana.faltou(); if (fa) a.push(nota(`${maius(T.semana.nomeDia(fa))} ficou sem treino. Já refiz o resto da semana.`, "semana", "calendario")); else if (T.semana.pergunta()) a.push(nota("Já treinou nesta semana?", "semana", "calendario")); else if (!c && hojeSem().t && !dh.some(l => l.t !== "L") && palcoDe(hojeSem().t) === sel) a.push(nota("Não vai dar hoje?", "folga", "calendario"));
   if (corre(sel)) a.push(nota(tipo === "L" ? "<b>Leve:</b> um extra curto, depois da musculação" : "<b>Principal:</b> melhora seu ritmo, num dia só dela", "duas", "info"));
   return a.slice(0, 1).join(""); };
 const meio = () => { const e = est(), logs = S.logs(), ab = aberto();
@@ -105,7 +105,6 @@ T.telas.hoje = {
     T.liga(m, { escolhe(b) { troca(b.dataset.t); }, comeca() { if (aberto()) return abre(); corre(sel) ? vaiCorrer() : comeca(sel); }, lista: abreLista, corrida: abreCorrida, semana() { T.semana.abre({ evo: true, depois: refaz, fechou: textosSe }); }, folga() { T.semana.folga({ depois: refaz }); }, duas: T.semana.corridas, fase: abreFase, encerra, volta: pergVolta, voltaC() { const v = R.voltaCorrida(est(), S.logs()); if (v) pergC(v); }, copia() { T.copia?.(); }, leve() { tipo = "L"; troca("P"); },
       tipo(b) { tipo = b.dataset.k; $(".hj-meio").innerHTML = meio(); $(".hj-aviso").innerHTML = avisos(); p.mede(); } });
     larga = S.ouve(() => { if (!T.folhaAberta()) tudo(); }); document.addEventListener("visibilitychange", visivel); addEventListener("resize", redimensiona);
-    document.fonts?.ready?.then(redimensiona); if (!voltaVista && !est().cur && R.volta(est(), S.logs())) setTimeout(() => { if (raiz === m && T.tela() === "hoje" && !T.folhaAberta()) pergVolta(); }, 500);
-    else if (T.semana.pergunta()) setTimeout(() => { if (raiz === m && T.tela() === "hoje" && !T.folhaAberta() && T.semana.pergunta()) T.semana.abre({ depois: refaz, fechou: textosSe }); }, 900); },
+    document.fonts?.ready?.then(redimensiona); if (!voltaVista && !est().cur && R.volta(est(), S.logs())) setTimeout(() => { if (raiz === m && T.tela() === "hoje" && !T.folhaAberta()) pergVolta(); }, 500); },
   sai() { larga?.(); larga = null; document.removeEventListener("visibilitychange", visivel); removeEventListener("resize", redimensiona); clearTimeout(pedida); raiz = null; } };
 }

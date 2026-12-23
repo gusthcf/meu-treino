@@ -11,3 +11,5 @@ Os treinos anotados ficam só no iPhone. Em Plano, "Guardar cópia" gera um arqu
 A fonte Gabarito está em `www/fontes`, com a licença dela.
 
 Movimentos conferidos com desenhos de Workout Guide (Bryl Lim) e Everkinetic (CC BY-SA 4.0), stickfit (CC BY 4.0) e tv-exercise-figures (MIT). As animações foram escritas do zero; nenhum desenho foi copiado.
+
+As falas da corrida foram gravadas com o Supertonic 3, da Supertone (código MIT, modelo OpenRAIL-M). O app traz só as gravações prontas, em `www/js/voz-f.js` e `www/js/voz-m.js`.

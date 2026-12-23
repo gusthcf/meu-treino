@@ -21,7 +21,7 @@ main[data-f=pronto]{padding-bottom:0}
 .co-trechos{margin:10px 0 4px}.co-vel{font-size:23px;letter-spacing:-.02em;white-space:nowrap}.co-vel small{font-size:16px;font-weight:600;letter-spacing:0}
 .co-nivel{flex:none;width:10px;height:36px;border-radius:4px;background:linear-gradient(0deg,var(--tinta) var(--h,60%),var(--vago) 0)}.co-nivel[data-k=anda]{--h:34%}.co-nivel[data-k=leve]{--h:66%}.co-nivel[data-k=forte]{--h:100%}
 .co-bloco .lista.fina .li{padding-left:0;padding-right:0}
-.co-dica{margin-top:8px;font-size:16px}.co-dia{width:64px}
+.co-dica{margin-top:8px;font-size:16px}.co-qual{margin-top:12px}.co-dia{width:64px}
 .co-pe{position:sticky;bottom:0;z-index:3;margin:0 -20px;padding:12px 20px calc(var(--base) + 4px);background:linear-gradient(transparent,var(--sup) 14px)}
 
 /* 2. Correndo */

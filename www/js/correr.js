@@ -14,7 +14,6 @@ const grava = fn => S().muda(e => { if (e.cur?.run) fn(e.cur.run, e.cur); });
 // ---------- textos e contas ----------
 const NB = "\u00a0";
 const dur = s => s < 60 ? s + NB + "s" : s % 60 ? Math.floor(s / 60) + NB + "min " + (s % 60) + NB + "s" : s / 60 + NB + "min";
-const falado = s => { const m = Math.floor(s / 60), r = s % 60; return [m ? m + (m > 1 ? " minutos" : " minuto") : "", r ? r + " segundos" : ""].filter(Boolean).join(" e "); };
 const kmTxt = v => T.br(v, 2) + NB + "km", junto = t => E(t).replace(/ × /g, NB + "×" + NB);
 const previsto = (g, p = plano) => g.s ?? (p.meta ? p.meta.seg : Math.round(g.km / g.kmh * 3600));
 const total = () => segs.reduce((n, g) => n + previsto(g), 0);
@@ -35,13 +34,14 @@ const perfil = (p, classe = "") => { const topo = Math.max(...p.segs.map(g => g.
 
 // ---------- som: voz, bipe ou mudo (estado.visto.corridaSom) ----------
 const SONS = [["bipe", "Bipe"], ["voz", "Voz"], ["mudo", "Sem som"]];
-const comVoz = () => "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+const comVoz = () => !!T.voz?.tem();
 const modoSom = () => { const m = S().estado.visto?.corridaSom; return m === "mudo" ? "mudo" : m === "voz" && comVoz() ? "voz" : "bipe"; };
 const poeSom = m => S().muda(e => { e.visto = { ...e.visto, corridaSom: m }; });
-const fala = txt => { try { const f = speechSynthesis, u = new SpeechSynthesisUtterance(txt); u.lang = "pt-BR"; u.voice = f.getVoices().find(v => /^pt[-_]BR/i.test(v.lang)) || null; u.rate = 1.05; f.cancel(); f.speak(u); } catch {} };
-const cala = () => { try { speechSynthesis.cancel(); } catch {} };
+// As frases são gravações (js/voz.js). A espera deixa o bipe da troca terminar antes
+const FRASE = { "Caminhe": "anda", "Trote leve": "leve", "Acelere, solto": "solto", "Forte": "forte", "Forte e constante": "constante" }, assunto = g => g.s === null && plano.meta ? "teste" : FRASE[g.n];
+const fala = (ks, espera = 0) => T.voz.fala([].concat(ks), espera), cala = () => T.voz?.cala();
 const toca = q => { if (modoSom() !== "mudo") T.som.toca(q); };
-const anuncia = g => { if (modoSom() !== "voz") return; const m = run()?.modo; fala((g.s === null && plano.meta ? "Teste. " + T.br(g.km) + " quilômetros no seu melhor ritmo" : g.n + (g.s ? ", " + falado(g.s) : ", " + T.br(g.km) + " quilômetros")) + (m === "rua" ? "" : ", a " + T.br(g.kmh) + " por hora") + "."); };
+const anuncia = g => { if (modoSom() !== "voz") return; fala([assunto(g) + (g.s ?? g.km), run()?.modo === "rua" ? "" : "v" + g.kmh], .5); };
 
 // ---------- montagem ----------
 const fase = r => r.acabou ? "confere" : r.base ? "corre" : "pronto";
@@ -56,12 +56,13 @@ const modo = () => run().modo || S().logs().find(l => l.run?.modo)?.run.modo || 
 const linhas = m => { const g = []; for (const s of segs) { const a = g.find(x => x.s.n === s.n && x.s.s === s.s && x.s.kmh === s.kmh); a ? a.q++ : g.push({ s, q: 1 }); }
   return g.map(({ s, q }) => '<li class="li"><i class="co-nivel" data-k="' + s.k + '" aria-hidden="true"></i><span class="cresce"><b>' + E(nome(s)) + '</b><span class="fraco">' + (s.s === null ? (plano.meta ? "Meta: " + T.tempo(plano.meta.seg) : kmTxt(s.km) + ", uns " + Math.round(previsto(s) / 60) + " min") : (q > 1 ? q + " vezes de " : "") + dur(s.s)) + '</span></span><strong class="num co-vel">' + alvoGrande(s, m) + "</strong></li>").join(""); };
 const dicaModo = m => { const livre = segs.find(g => g.s === null); return m === "rua" ? (livre ? "Marque " + kmTxt(livre.km) + " no mapa antes de sair. O app não mede distância." : "Use o ritmo como guia. O app não mede distância.") : cur().t === "P" ? "Coloque a esteira em 1% de inclinação." : "Deixe a esteira sem inclinação."; };
-const dicaSom = m => m === "mudo" ? "As trocas aparecem só na tela." : m === "voz" ? "Uma voz diz cada troca e a velocidade. Deixe o app aberto." : "Um bipe avisa cada troca. Deixe o app aberto e o som ligado.";
+const dicaSom = m => m === "mudo" ? "As trocas aparecem só na tela." : m === "voz" ? "Uma voz diz cada troca e a velocidade. Deixe o app aberto e tire o iPhone do silencioso." : "Um bipe avisa cada troca. Deixe o app aberto e tire o iPhone do silencioso.";
 // Últimas corridas com ritmo conhecido, da mais nova para a mais velha
 const historico = (t, n = 3, menos) => S().logs().filter(l => l.run && l.t === t && l.id !== menos && (l.run.teste || (l.run.km > 0 && l.run.sec > 0))).slice(0, n);
 const dataCurta = d => T.data2(d).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(/ de |\./g, " ").trim();
 const linhaHist = l => { const t = l.run.teste, seg = t?.seg ?? l.run.sec, km = t?.km ?? l.run.km; return '<li class="li num"><span class="co-dia">' + dataCurta(l.d) + '</span><span class="cresce">' + (t ? "<b>Teste, " + T.tempo(seg) + "</b>" : "<span>" + Math.round(seg / 60) + " min, " + kmTxt(km) + "</span>") + "</span><b>" + porKm(seg, km) + "</b></li>"; };
 const pronto = (c, wk) => { const m = modo(), nm = T.data.CORRIDAS[c.t].nome, logs = S().logs(), al = T.regras.alerta(c.t, logs), hist = historico(c.t), prox = T.data.METAS_TESTE.find(x => x.w > wk), som = modoSom(), livre = segs.some(g => g.s === null);
+  if (som === "voz") T.voz.prepara();
   volta = T.regras.voltaCorrida?.(S().estado, logs, c.ini) || null; if (volta && c.run.wk !== volta.wk) volta = null;
   root.innerHTML = '<section class="co-hero sangra"><div data-pl></div><button class="co-voltar" data-faz="volta">' + svg("volta") + "Voltar</button>" +
     '<h1 class="t-tela">' + nm + '</h1><p class="co-tit">' + junto(plano.titulo) + '</p><div class="co-vaga"></div>' + perfil(plano, "gde") +
@@ -70,7 +71,7 @@ const pronto = (c, wk) => { const m = modo(), nm = T.data.CORRIDAS[c.t].nome, lo
     (volta ? '<div class="co-bloco co-volta-p"><h2 class="t-sec">Que bom ver você de volta</h2><p>Foram ' + volta.dias + " dias sem correr. Esta é a semana " + volta.wk + ", para as pernas se acostumarem de novo.</p>" + '<button class="bt sup bx" data-faz="fora">Corri fora do app, seguir na ' + volta.de + "</button></div>" : "") +
     (al ? '<p class="nota co-bloco">' + svg("alerta") + "<span>" + E(al) + ". Se as pernas estiverem pesadas, deixe para amanhã.</span></p>" : "") +
     '<div class="co-bloco">' + T.seg([["esteira", "Esteira"], ["rua", "Rua"]], m, "modo", "Onde você vai correr") + '<ul class="lista co-trechos">' + linhas(m) + '</ul><p class="fraco co-dica" data-d="modo">' + dicaModo(m) + "</p></div>" +
-    '<div class="co-bloco"><h2 class="t-sec">Aviso de troca</h2>' + T.seg(SONS.filter(x => x[0] !== "voz" || comVoz()), som, "som", "Aviso de troca") + '<p class="fraco co-dica" data-d="som">' + dicaSom(som) + "</p></div>" +
+    '<div class="co-bloco"><h2 class="t-sec">Aviso de troca</h2>' + T.seg(SONS.filter(x => x[0] !== "voz" || comVoz()), som, "som", "Aviso de troca") + '<p class="fraco co-dica" data-d="som">' + dicaSom(som) + '</p>' + (comVoz() ? '<div class="co-qual" data-d="qual"' + (som === "voz" ? "" : " hidden") + ">" + T.seg(T.voz.VOZES, T.voz.qual(), "qualVoz", "Qual voz") + "</div>" : "") + "</div>" +
     '<div class="co-bloco"><h2 class="t-sec">Antes de sair</h2><p>No trote leve, você deve conseguir falar frases inteiras.</p><p>Dor na canela, no joelho ou no pé que muda a passada: pare.</p>' + (c.t === "P" ? "<p>Sem condições de correr? Pedale 25 minutos leve.</p>" : "") + "</div>" +
     (hist.length ? '<div class="co-bloco"><h2 class="t-sec">Suas últimas corridas</h2><ul class="lista fina">' + hist.map(linhaHist).join("") + "</ul></div>" : "") +
     (c.t === "P" && prox ? '<p class="fraco co-bloco">Próximo teste de ' + kmTxt(prox.km) + ": semana " + prox.w + ", com meta de " + T.tempo(prox.seg) + ".</p>" : "") +
@@ -120,12 +121,12 @@ const passo = () => { if (!R.nome || !run()?.base || run().acabou) return;
     if (resta !== null && resta <= 10 && !r.pausa && !T.calmo()) R.hora.animate?.([{ transform: "scale(1.045)" }, { transform: "none" }], { duration: 480, easing: "cubic-bezier(.2,.8,.2,1)" }); }
   txt("tot", T.tempo(antes ? 0 : corrido(r)) + " no total");
   if (R.b[r.i]) R.b[r.i].firstChild.style.transform = "scaleX(" + (antes ? 0 : Math.min(1, ms / 1000 / previsto(g))).toFixed(3) + ")";
-  if (resta !== null && !r.pausa && seco !== resta) { seco = resta; if (resta <= 3 && resta > 0) toca("conta"); else if (resta === 10 && g.s >= 45 && !antes && modoSom() === "voz") fala(d ? "Em 10 segundos, " + minusc(d.n.split(",")[0]) + "." : "Faltam 10 segundos."); } };
+  if (resta !== null && !r.pausa && seco !== resta) { seco = resta; if (resta <= 3 && resta > 0) toca("conta"); else if (resta === 10 && g.s >= 45 && !antes && modoSom() === "voz") fala(d ? "em_" + assunto(d) : "faltam"); } };
 const pula = i => { const r = run(), t = agora(r), g = segs[r.i], est = (r.est || 0) + g.kmh * Math.max(0, t - r.base) / 36e5; grava(x => { if (t < x.t0) x.t0 = t; x.i = i; x.base = t; x.est = est; }); };
 
 // ---------- 3. fim ----------
 // Soou o fim do último trecho. Se faz mais de 30 min, o app ficou fechado: pergunta antes de gravar
-const acaba = (quando, est) => { const tarde = Date.now() - quando > 18e5; if (!tarde) { toca("fim"); if (modoSom() === "voz") fala("Corrida concluída. Parabéns."); }
+const acaba = (quando, est) => { const tarde = Date.now() - quando > 18e5; if (!tarde) { toca("fim"); if (modoSom() === "voz") fala("fim", .95); }
   if (tarde) { grava(x => { x.i = segs.length; x.base = quando; x.est = est; x.acabou = quando; }); return monta(); }
   conclui(quando, { est, fim: true }); };
 const conclui = (quando, { est = run().est || 0, fim = false, sec } = {}) => { const c = JSON.parse(JSON.stringify(cur())), r = c.run, i = Math.min(r.i || 0, segs.length - 1), g = segs[i], livre = fim && g.s === null;
@@ -152,21 +153,22 @@ const sai = () => { S().muda(e => { e.cur = null; }); T.vai("hoje"); };
 const acoes = {
   volta: sai, nada() {},
   modo(b) { const m = b.dataset.k; grava(r => { r.modo = m; }); root.querySelector(".co-trechos").innerHTML = linhas(m); root.querySelector("[data-d=modo]").textContent = dicaModo(m); },
-  som(b) { const m = b.dataset.k; poeSom(m); root.querySelector("[data-d=som]").textContent = dicaSom(m); m === "voz" ? fala("Trote leve, 1 minuto, a 6,5 por hora.") : (cala(), toca("troca")); },
+  som(b) { const m = b.dataset.k; poeSom(m); root.querySelector("[data-d=som]").textContent = dicaSom(m); root.querySelector("[data-d=qual]").hidden = m !== "voz"; m === "voz" ? T.voz.exemplo() : (cala(), toca("troca")); },
+  qualVoz(b) { T.voz.escolhe(b.dataset.k); T.voz.exemplo(b.dataset.k); },
   fora() { S().aceitaCorrida(null); grava((r, c) => { r.wk = S().estado.wk; r.titulo = T.data.corrida(c.t, r.wk).titulo; c.sem = r.wk; }); volta = null; monta(); },
   comeca() { const t = Date.now(), m = modo(), v = volta; pulo = null; ultima = null; if (v) S().aceitaCorrida(v); volta = null;
-    grava((r, c) => { Object.assign(r, { i: 0, base: t + CONTA, t0: t + CONTA, pausa: null, est: 0, modo: m, acabou: null, wk: r.wk || S().estado.wk || 1 }); c.ini = t; }); if (modoSom() === "voz") fala("Prepare-se."); monta(); },
+    grava((r, c) => { Object.assign(r, { i: 0, base: t + CONTA, t0: t + CONTA, pausa: null, est: 0, modo: m, acabou: null, wk: r.wk || S().estado.wk || 1 }); c.ini = t; }); if (modoSom() === "voz") fala("prepara"); monta(); },
   pausa() { const t = Date.now(); if (!run().pausa) { avanca(); if (!run() || run().acabou) return; } pulo = null; cala();
     grava(r => { if (r.pausa) { const x = t - r.pausa; r.base += x; r.t0 += x; r.pausa = null; } else r.pausa = t; }); T.acesa(true); passo(); },
   prox() { avanca(); const r = run(); if (!r || r.acabou) return; if (r.i >= segs.length - 1) return acoes.encerra(); pulo = r.pausa ? null : { i: r.i, base: r.base, est: r.est, t: Date.now() }; pula(r.i + 1); toca("troca"); passo(); },
   // Logo depois de pular sem querer (10 s), volta exatamente ao ponto em que estava. Senão, recomeça o trecho anterior
   ant() { avanca(); const r = run(); if (!r || r.acabou || !r.i) return; if (pulo && Date.now() - pulo.t < 1e4 && pulo.i === r.i - 1) { const p = pulo; grava(x => { x.i = p.i; x.base = p.base; x.est = p.est; }); } else pula(r.i - 1); pulo = null; passo(); },
-  terminei() { const r = run(), t = agora(r); if (t - r.base < 6e4) return void T.aviso("Ainda não deu 1 minuto. Toque quando terminar"); toca("fim"); if (modoSom() === "voz") fala("Muito bem. Agora caminhe um pouco."); conclui(t, { est: (r.est || 0) + segs[r.i].km, fim: true }); },
+  terminei() { const r = run(), t = agora(r); if (t - r.base < 6e4) return void T.aviso("Ainda não deu 1 minuto. Toque quando terminar"); toca("fim"); if (modoSom() === "voz") fala("bem", .95); conclui(t, { est: (r.est || 0) + segs[r.i].km, fim: true }); },
   encerra() { const r = run(), s = corrido(r), curta = s < 60, est = (r.est || 0) + segs[r.i].kmh * Math.max(0, agora(r) - r.base) / 36e5;
     const f = T.folha("<h2>Encerrar a corrida?</h2>" + '<p class="apoio">' + (curta ? "Você correu menos de 1 minuto, então nada será registrado." : 'Você fez <b class="num">' + T.tempo(s) + "</b> de " + Math.round(total() / 60) + " min. Fica registrado só isso.") + '</p><div class="fl-pe"><button class="bt" data-faz="fecha">Voltar para a corrida</button><button class="bt sup" data-faz="ok">' + (curta ? "Encerrar sem registrar" : "Encerrar e registrar") + "</button></div>",
       { ok() { f.fecha(); if (!run()) return; curta ? sai() : conclui(agora(run()), { est }); } }); },
   trava() { root.classList.add("co-travada"); },
-  trocaSom() { const l = SONS.map(x => x[0]).filter(x => x !== "voz" || comVoz()), m = l[(l.indexOf(modoSom()) + 1) % l.length]; cala(); poeSom(m); pintaSom(); T.aviso(m === "mudo" ? "Sem som" : m === "voz" ? "Voz ligada" : "Bipe ligado"); m === "voz" ? fala("Voz ligada.") : toca("troca"); },
+  trocaSom() { const l = SONS.map(x => x[0]).filter(x => x !== "voz" || comVoz()), m = l[(l.indexOf(modoSom()) + 1) % l.length]; cala(); poeSom(m); pintaSom(); T.aviso(m === "mudo" ? "Sem som" : m === "voz" ? "Voz ligada" : "Bipe ligado"); m === "voz" ? fala("ligada") : toca("troca"); },
   inteira() { conclui(run().acabou, {}); }, descarta() { sai(); T.aviso("Nada foi registrado"); },
   antesDoFim() { const max = Math.max(1, Math.round((run().acabou - run().t0) / 6e4) - 1); let n = Math.max(1, Math.round(max / 2));
     const f = T.folha('<h2>Quanto tempo você correu?</h2><p class="co-min num"><b>' + n + '</b> min</p><div class="co-dois"><button class="bt aj" data-faz="menos" aria-label="Menos 1 minuto">−1</button><button class="bt aj" data-faz="mais" aria-label="Mais 1 minuto">+1</button></div><div class="fl-pe"><button class="bt" data-faz="ok">Registrar</button></div>',

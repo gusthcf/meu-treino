@@ -10,14 +10,6 @@ const iDia = d => (T.data2(d).getDay() + 6) % 7;
 const quando = (d, hoje = T.hoje()) => { const n = T.dias(hoje, d); return n === 0 ? "hoje" : n === 1 ? "amanhã" : n > 1 && n < 7 ? DIAS[iDia(d)] : n < 14 ? "próxima " + DIAS[iDia(d)] : "depois"; };
 const lista = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l.at(-1);
 
-// Uma frase que explica a divisão
-const razao = (w, total) => { const f = w.ficam, temP = !f.includes("P"), leve = w.dias.some(x => x.leve);
-  if (!total) return "Semana de folga. Quando você voltar, eu recomeço do ponto certo.";
-  if (!f.length) return "Cabe tudo nesta semana.";
-  const forca = f.filter(t => t !== "P").map(nome), v = forca.length === 1 ? "vem" : "vêm";
-  const a = forca.length ? `${total === 1 ? "Com um dia" : "Com " + total + " dias"}, cobri ${total === 1 ? "o mais importante" : "o corpo todo"}${temP ? " e guardei um para a corrida" : ""}. ${maius(lista(forca))} ${v} primeiro na próxima.` : "";
-  return a + (temP ? "" : (a ? " " : "") + (leve ? "Para correr, use a leve." : "A corrida principal fica para a próxima semana.")); };
-
 // Uma linha por dia: feito, previsto ou descanso. Com `troca`, tocar na linha muda o treino daquele dia
 const listaDias = (w, troca) => { const itens = w.dias.filter(x => x.feito.length || x.t || x.livre); return `<ol class="lista sm-l">${itens.map(x => { const dd = x.hoje ? "Hoje" : maius(DIAS[iDia(x.d)]), fe = x.feito;
       const li = (ic, tit, sub, muda) => { const m = `${ic}<span class="cresce"><b>${X(tit)}</b><span class="fraco">${sub}</span></span>`; return `<li>${troca && muda ? `<button class="li tq" data-faz="abreDia" data-d="${x.d}">${m}<span class="sm-tr">${muda}</span></button>` : `<div class="li">${m}</div>`}</li>`; };
@@ -62,8 +54,8 @@ const folga = (o = {}) => { const hoje = T.hoje(), e = E(), logs = S().logs(), x
   const f = T.folha(`<h2>Sem problema</h2><p class="apoio">${X(frase)}${resto ? " O resto fica assim:" : ""}</p>${resto ? listaDias({ dias: w.dias.filter(y => y.d > hoje) }) : ""}<div class="fl-pe"><button class="bt" data-faz="folgo">Folgar hoje</button>${x.livre ? `<button class="bt sup" data-faz="troco">Trocar por ${quando(x.livre)}</button>` : ""}<button class="bt txt" data-faz="fecha">Vou treinar hoje</button></div><p class="apoio peq">Se um dia você não abrir o app, tudo bem: no dia seguinte ele já se ajusta.</p>`, {
     folgo() { S().folgaHoje(null, hoje); f.fecha(); T.aviso("Boa folga"); o.depois?.(); }, troco() { S().folgaHoje(x.livre, hoje); f.fecha(); T.aviso("Trocado por " + quando(x.livre)); o.depois?.(); } }); };
 
-// Pergunta uma vez só, no começo do uso. Depois, repete os dias de costume ou segue a meta
-const pergunta = () => { const e = E(); return e.comecou && !e.cur && !e.habito.length && !e.visto.sem && !e.semana && iDia(T.hoje()) < 6; };
+// Começou a usar no meio da semana e ainda não contou o que já fez: vira um aviso discreto em Hoje. Nada abre sozinho
+const pergunta = () => { const e = E(); return e.comecou && !e.cur && !e.habito.length && !e.visto.sem && !e.semana && iDia(T.hoje()) > 0 && !S().logs().some(l => l.d < T.hoje()); };
 // Dia marcado que passou sem treino e que a pessoa ainda não viu
 const faltou = () => { const p = R().semana(E(), S().logs()).perdidos.at(-1); return p && E().visto.perdido !== p ? p : null; };
 const nomeDia = d => T.dias(d, T.hoje()) === 1 ? "ontem" : DIAS[iDia(d)];
@@ -72,5 +64,5 @@ const nomeDia = d => T.dias(d, T.hoje()) === 1 ? "ontem" : DIAS[iDia(d)];
 const corridas = () => { const wk = E().wk || 1, c = t => T.data.corrida(t, wk), it = (t, tit, txt) => `<section class="sm-co"><h3>${T.ic("corre", 24)}${tit}</h3><p>${txt}</p><p class="fraco num">Agora: ${X(c(t).titulo)}. ${c(t).min} min.</p></section>`;
   T.folha(`<h2>São duas corridas diferentes</h2>${it("P", "Principal", "É a que melhora seu ritmo. Tem um dia só dela na semana, longe do treino de pernas, e fica mais forte aos poucos: trote, tiros e testes de 2,4 km.")}${it("L", "Leve", "É um extra curto e opcional, devagar, num ritmo em que dá para conversar. Vai depois de um treino sem pernas, de preferência o " + X(nome("A")) + ".")}<p class="apoio">Você pode começar qualquer uma, no dia que quiser. Se só couber uma, faça a principal: é ela que avança as 16 semanas do plano.</p><div class="fl-pe"><button class="bt sup" data-faz="fecha">Entendi</button></div>`, {}, null, { t: "P" }); };
 
-T.semana = { abre, folga, pergunta, faltou, corridas, nome, quando, nomeDia, razao };
+T.semana = { abre, folga, pergunta, faltou, corridas, nome, quando, nomeDia };
 }
