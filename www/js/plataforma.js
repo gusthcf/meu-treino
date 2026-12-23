@@ -23,5 +23,7 @@ if (nativo) {
   if (!localStorage.getItem("meutreino.v1")) Me.get({ key: CH }).then(({ value }) => { const x = value && T.store.confere(value); if (x && (x.estado.upd || Object.keys(x.log).length)) T.store.restaura(x); }).catch(() => {});
   const toca = T.som.toca; T.som.toca = q => { toca(q); quieto(q === "conta" ? Vi.impact({ style: "LIGHT" }) : Vi.notification({ type: "SUCCESS" })); };
   document.addEventListener("click", e => { if (e.target.closest?.("[data-faz=ok]")) quieto(Vi.impact({ style: "MEDIUM" })); }, true);
-} else { quieto(navigator.storage?.persist?.()); if ("serviceWorker" in navigator && location.protocol !== "file:") quieto(navigator.serviceWorker.register("sw.js")); }
+} else { quieto(navigator.storage?.persist?.()); if ("serviceWorker" in navigator && location.protocol !== "file:") { quieto(navigator.serviceWorker.register("sw.js"));
+    // Versão nova baixada logo ao abrir: recarrega uma vez, se não houver treino aberto nem folha na tela. Depois disso, fica para a próxima abertura
+    if (navigator.serviceWorker.controller) { const abriu = Date.now(); let foi = false; navigator.serviceWorker.addEventListener("controllerchange", () => { if (foi || T.store.estado.cur || T.folhaAberta?.() || T.tela?.() === "ficha" || Date.now() - abriu > 15e3) return; foi = true; location.reload(); }); } } }
 }
