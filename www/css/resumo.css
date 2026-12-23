@@ -1,0 +1,34 @@
+/* Fim de treino e de corrida. Prefixo re- */
+main.tela-resumo{padding-bottom:0}
+.re-hero{position:relative;display:flex;flex-direction:column;margin-top:calc(-1*var(--topo));padding:calc(var(--topo) + 4px) 24px 54px;color:var(--tinta)}
+.re-hero>:not(.pl){position:relative;z-index:1}
+/* A folha aparece por baixo com o próximo treino e o botão; o resto vem rolando */
+.re-novo .re-hero{min-height:calc(100dvh - 152px - var(--base) + 34px)}
+.re-sobre{font-size:19px;font-weight:600;margin-bottom:6px}
+.re-num b{display:block;font-size:min(40vw,17.5dvh,156px);line-height:.8;letter-spacing:-.06em;margin:4px 0 8px -.04em;font-variant-numeric:tabular-nums}
+/* O boneco sobe ao lado do título, como no palco */
+.re-vaga{flex:1;min-height:200px;margin:-66px -10px 10px 96px}.re-novo .re-vaga{min-height:min(200px,27dvh)}.re-hero:has(.re-num) .re-vaga{margin-top:-62px;margin-left:176px;min-height:min(170px,21dvh)}
+.re-parte.re-novo .re-vaga{min-height:min(170px,20dvh);margin-top:-6px;margin-left:120px}
+main:not(.re-novo) .re-vaga{height:220px;flex:none;margin-top:-20px;margin-left:80px}
+.re-hero>.t-fim{z-index:2;pointer-events:none}
+.re-marco{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:18px;font-weight:700}
+.re-rec{margin:0 -4px 14px}.re-rec small{font-size:17px;font-weight:700;letter-spacing:0;margin-left:4px}
+.re-tot{display:flex;justify-content:space-between;gap:14px;font-size:16px;font-weight:600}.re-tot b{display:block;font-size:min(8vw,31px);letter-spacing:-.03em;line-height:1.05;white-space:nowrap}
+.re-sem{margin:14px -4px 0}.re-sem p{margin:0 4px 8px;font-size:17px}
+.re-sem li{position:relative;overflow:hidden}.re-canto{position:absolute;right:0;bottom:0;width:17px;height:17px;background:linear-gradient(135deg,transparent 50%,var(--meio) 0)}.re-sem .hj .re-canto{right:3px;bottom:3px;border-bottom-right-radius:11px}
+.re-chao{margin-top:-34px;z-index:2;padding:18px 20px 0}
+main:not(.re-novo) .re-chao{padding:26px 20px calc(var(--base) + 8px)}
+.re-prox{display:flex;align-items:center;gap:14px;min-height:46px;padding:0 4px;margin-bottom:16px}.re-prox b,.re-prox .fraco{display:block}.re-prox b{font-size:19px;line-height:1.15}.re-prox .fraco{font-size:16px;line-height:1.2;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.re-mais{margin:0 -8px 0 0;background:var(--ctl)}
+.re-leve{margin-bottom:28px}
+.re-bloco{margin:12px 0 30px;padding:0 4px}.re-bloco>.t-sec{margin-bottom:5px}.re-bloco>.lista,.re-bloco>.re-comp{margin-top:8px}.re-bloco>.bt{margin:14px -4px 0;width:calc(100% + 8px);font-size:17px}
+.re-bloco .lista .li{padding-left:0;padding-right:0}
+.re-rec p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.re-prox+.re-bloco,.re-leve+.re-bloco{margin-top:26px}
+.re-ex{align-items:flex-start;padding:11px 0;line-height:1.28}.re-ex .num{overflow-wrap:anywhere}.re-ex em{display:flex;align-items:center;gap:3px;font-style:normal;font-size:16px;font-weight:700}
+.re-comp{display:grid;gap:10px}.re-comp li{display:grid;grid-template-columns:62px 1fr 56px;align-items:center;gap:10px}.re-comp i{height:26px;border-radius:8px;overflow:hidden}.re-comp u{display:block;height:100%;border-radius:8px;background:var(--vago);transform-origin:0 50%}.re-comp .eu u{background:var(--tinta)}.re-comp b{text-align:right}
+.re-acoes{display:grid;gap:4px}.re-acoes .bt{margin-top:0}
+.re-apaga{color:var(--perigo)!important;margin:0 auto}
+.re-campos{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:16px}.re-campos .largo{grid-column:1/-1}.re-erro{min-height:22px;padding:8px 4px 0;font-weight:600;color:var(--perigo)}
+.re-pe{position:sticky;bottom:0;z-index:3;margin:0 -20px;padding:12px 20px calc(var(--base) + 4px);background:linear-gradient(transparent,var(--sup) 12px)}
+@media (max-height:700px){.re-hero:has(.re-rec) .re-sem p{display:none}.re-rec{margin-bottom:10px;padding-top:8px;padding-bottom:8px}.re-novo .re-hero:has(.re-rec) .re-vaga{min-height:120px}}

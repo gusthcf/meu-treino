@@ -1,0 +1,131 @@
+// Dados do plano: catálogo de exercícios, fichas, mobilidade e corridas.
+// Exercício da ficha: [[principal, substituto 1, substituto 2], séries, dose, descanso em s, dupla (1 = primeiro, 2 = segundo, 0 = sozinho), preparo (2 = aquecimento e reconhecimento, 1 = só reconhecimento, 0 = nada)]
+// dose: "6–10" repetições, "30–45 s" tempo, "8–12/lado" por lado. Dose e descanso podem ser uma lista, um valor por nome.
+window.T = window.T || {};
+{
+// ---------- Catálogo ----------
+// O NOME é a chave permanente do histórico: nunca mude um nome aqui sem registrar em EX_ANTIGO.
+// passo = salto de peso até o limite (10 kg nos halteres, 60 nos outros); acima dele quem faz a conta é T.regras.passo
+const PASSO = { halter: 1, barra: 2.5, maquina: 2.5, polia: 2.5, corpo: 1, contrapeso: 2.5 };
+const EX = {};
+// põe(grupo, músculos que ajudam, tipo, nomes, extras). par = peso anotado por halter; comp = composto. topo = o que mudar cada vez que bate o topo sem carga
+const poe = (grupo, outros, tipo, nomes, mais = {}) => { for (const n of [nomes].flat()) EX[n] = { grupo, outros, tipo, passo: PASSO[tipo], ...mais }; };
+const comp = true, par = true, lado = true, tempo = true;
+poe("Peito", ["Tríceps"], "halter", ["Supino reto com halteres", "Supino inclinado com halteres"], { comp, par });
+poe("Peito", ["Tríceps"], "maquina", ["Supino máquina", "Supino inclinado na máquina"], { comp });
+poe("Peito", ["Tríceps"], "barra", ["Supino reto com barra", "Supino inclinado no Smith"], { comp });
+poe("Peito", [], "polia", "Crossover na polia"); poe("Peito", [], "maquina", "Voador"); poe("Peito", [], "halter", "Crucifixo com halteres", { par });
+poe("Costas", ["Bíceps", "Posterior de ombro"], "maquina", ["Remada com o peito apoiado", "Cavalinho com apoio"], { comp });
+poe("Costas", ["Bíceps", "Posterior de ombro"], "polia", "Remada baixa com triângulo", { comp });
+poe("Costas", ["Bíceps"], "polia", "Puxada na frente, pegada neutra", { comp }); poe("Costas", ["Bíceps"], "polia", "Puxada unilateral na polia", { comp, lado });
+poe("Costas", ["Bíceps"], "contrapeso", "Barra fixa assistida", { comp });
+poe("Trapézio inferior", [], "halter", "Y no banco inclinado", { par }); poe("Trapézio inferior", [], "polia", "Y na polia", { par });
+poe("Trapézio inferior", [], "corpo", "Y no solo", { topo: ["Segure 3 segundos em cima", "Passe para o banco inclinado, com halteres leves"] });
+poe("Ombro lateral", [], "halter", "Elevação lateral com halteres", { par }); poe("Ombro lateral", [], "polia", "Elevação lateral na polia", { lado }); poe("Ombro lateral", [], "maquina", "Elevação lateral na máquina");
+poe("Posterior de ombro", [], "halter", "Crucifixo inverso com halteres", { par }); poe("Posterior de ombro", [], "maquina", "Voador inverso"); poe("Posterior de ombro", ["Trapézio inferior"], "polia", "Face pull");
+poe("Quadríceps", ["Glúteo"], "maquina", ["Agachamento hack", "Leg press 45°"], { comp }); poe("Quadríceps", ["Glúteo"], "barra", "Agachamento no Smith", { comp });
+poe("Quadríceps", ["Glúteo"], "halter", ["Agachamento búlgaro", "Passada com halteres"], { comp, par, lado }); poe("Quadríceps", [], "maquina", "Cadeira extensora");
+poe("Posterior de coxa", ["Glúteo", "Lombar"], "halter", "Stiff com halteres", { comp, par }); poe("Posterior de coxa", ["Glúteo", "Lombar"], "barra", "Stiff com barra", { comp }); poe("Posterior de coxa", ["Glúteo", "Lombar"], "polia", "Pull-through na polia", { comp });
+poe("Posterior de coxa", [], "maquina", ["Cadeira flexora", "Mesa flexora"]); poe("Posterior de coxa", [], "maquina", "Flexora em pé", { lado });
+poe("Glúteo", [], "barra", "Elevação pélvica", { comp });
+poe("Panturrilha", [], "maquina", ["Panturrilha em pé", "Panturrilha no leg press", "Panturrilha sentado"]);
+poe("Tríceps", [], "polia", ["Tríceps francês na polia", "Tríceps na corda", "Tríceps na barra"]); poe("Tríceps", [], "barra", "Tríceps testa"); poe("Tríceps", [], "halter", "Tríceps francês com halter"); poe("Tríceps", ["Peito"], "maquina", "Mergulho na máquina");
+poe("Bíceps", [], "halter", ["Rosca inclinada com halteres", "Rosca martelo"], { par }); poe("Bíceps", [], "polia", "Rosca na polia, braço atrás do corpo", { lado }); poe("Bíceps", [], "polia", "Martelo na corda"); poe("Bíceps", [], "barra", ["Rosca direta com barra W", "Rosca inversa"]);
+poe("Lombar", ["Posterior de coxa"], "corpo", "Extensão no banco romano", { topo: ["Segure um peso leve junto ao peito"] }); poe("Lombar", [], "maquina", "Extensão lombar na máquina"); poe("Lombar", [], "corpo", "Superman no solo", { topo: ["Segure 3 segundos em cima", "Estique os braços à frente", "Troque pelo banco romano"] });
+// No reverso, o pé passa por cima do rosto: nada de halter solto entre os pés
+poe("Abdômen", [], "corpo", "Abdominal reverso no banco", { topo: ["Desça em 3 segundos", "Use caneleiras leves e anote o peso"] });
+poe("Abdômen", [], "corpo", "Elevação de joelhos na paralela", { topo: ["Desça em 3 segundos", "Prenda um halter leve entre os pés e anote o peso"] });
+poe("Abdômen", [], "corpo", "Roda abdominal", { topo: ["Role um pouco mais longe", "Desça em 3 segundos", "Pare 2 segundos no ponto mais longe"] });
+poe("Abdômen", [], "corpo", "Prancha", { tempo, topo: ["Passe para a roda abdominal"] }); poe("Abdômen", [], "corpo", "Prancha lateral", { tempo, lado, topo: ["Faça com a perna de cima elevada", "Passe para a elevação de joelhos na paralela"] });
+poe("Abdômen", [], "corpo", "Dead bug", { lado, topo: ["Desça mais devagar, em 3 segundos", "Segure um halter leve em cada mão"] }); poe("Abdômen", [], "polia", "Pallof press", { lado });
+const EX_ANTIGO = {};
+const GRUPOS = ["Peito", "Costas", "Trapézio inferior", "Ombro lateral", "Posterior de ombro", "Bíceps", "Tríceps", "Quadríceps", "Posterior de coxa", "Glúteo", "Panturrilha", "Lombar", "Abdômen"];
+
+// ---------- Fichas ----------
+// Regra ao montar uma ficha: o mesmo exercício sempre com a mesma faixa, senão a dica de carga se contradiz entre os treinos
+const FICHA_1 = {
+  A: { id: "A", nome: "Superior", dia: "Segunda", sub: "Peito, costas e ombro", leve: true, ex: [
+    [["Supino reto com halteres", "Supino máquina", "Supino reto com barra"], 3, "6–10", 120, 0, 2],
+    [["Remada com o peito apoiado", "Remada baixa com triângulo", "Cavalinho com apoio"], 3, "8–12", 105, 0, 2],
+    [["Puxada na frente, pegada neutra", "Barra fixa assistida", "Puxada unilateral na polia"], 3, ["8–12", "8–12", "8–12/lado"], 90, 0, 0],
+    [["Crossover na polia", "Voador", "Crucifixo com halteres"], 3, "10–15", 75, 0, 0],
+    [["Elevação lateral com halteres", "Elevação lateral na polia", "Elevação lateral na máquina"], 3, ["12–20", "12–20/lado", "12–20"], 60, 1, 0],
+    [["Crucifixo inverso com halteres", "Voador inverso", "Face pull"], 3, "12–20", 60, 2, 0]] },
+  B: { id: "B", nome: "Inferior", dia: "Terça", sub: "Quadríceps e abdômen", ex: [
+    [["Agachamento hack", "Leg press 45°", "Agachamento no Smith"], 4, "8–12", 120, 0, 2],
+    [["Stiff com halteres", "Stiff com barra", "Pull-through na polia"], 3, "8–12", 120, 0, 1],
+    [["Cadeira extensora", "Agachamento búlgaro", "Passada com halteres"], 3, ["10–15", "10–15/lado", "10–15/lado"], 75, 1, 0],
+    [["Cadeira flexora", "Mesa flexora", "Flexora em pé"], 3, ["10–15", "10–15", "10–15/lado"], 75, 2, 0],
+    [["Panturrilha em pé", "Panturrilha no leg press", "Panturrilha sentado"], 4, "10–15", 75, 1, 0],
+    [["Abdominal reverso no banco", "Elevação de joelhos na paralela", "Dead bug"], 3, ["10–15", "10–15", "8–12/lado"], 75, 2, 0]] },
+  C: { id: "C", nome: "Empurrar", dia: "Quarta", sub: "Peito, ombro, tríceps e abdômen", ex: [
+    [["Supino inclinado com halteres", "Supino inclinado na máquina", "Supino inclinado no Smith"], 4, "6–10", 120, 0, 2],
+    [["Voador", "Crossover na polia", "Crucifixo com halteres"], 3, "10–15", 75, 0, 0],
+    [["Elevação lateral na polia", "Elevação lateral com halteres", "Elevação lateral na máquina"], 4, ["12–20/lado", "12–20", "12–20"], [45, 60, 60], 0, 0], // na polia, um braço descansa enquanto o outro trabalha
+    [["Tríceps francês na polia", "Tríceps testa", "Tríceps francês com halter"], 3, "10–15", 75, 0, 1],
+    [["Tríceps na corda", "Tríceps na barra", "Mergulho na máquina"], 3, "10–15", 75, 1, 0],
+    [["Roda abdominal", "Prancha", "Pallof press"], 3, ["6–12", "30–45 s", "8–12/lado"], 75, 2, 0]] },
+  D: { id: "D", nome: "Puxar", dia: "Sexta", sub: "Costas, bíceps e abdômen", ex: [
+    [["Puxada na frente, pegada neutra", "Barra fixa assistida", "Puxada unilateral na polia"], 4, ["8–12", "8–12", "8–12/lado"], 105, 0, 2],
+    [["Cavalinho com apoio", "Remada com o peito apoiado", "Remada baixa com triângulo"], 3, "8–12", 105, 0, 1],
+    [["Rosca inclinada com halteres", "Rosca na polia, braço atrás do corpo", "Rosca direta com barra W"], 3, ["8–12", "8–12/lado", "8–12"], 75, 1, 0],
+    [["Y no banco inclinado", "Y na polia", "Y no solo"], 3, "10–15", 75, 2, 0],
+    [["Face pull", "Voador inverso", "Crucifixo inverso com halteres"], 3, "12–20", 60, 1, 0],
+    [["Rosca martelo", "Martelo na corda", "Rosca inversa"], 3, "10–15", 60, 2, 0],
+    [["Elevação de joelhos na paralela", "Abdominal reverso no banco", "Prancha lateral"], 3, ["10–15", "10–15", "20–30 s/lado"], 60, 0, 0]] },
+  E: { id: "E", nome: "Pernas", dia: "Sábado", sub: "Posterior, glúteo e lombar", ex: [
+    [["Stiff com barra", "Stiff com halteres", "Pull-through na polia"], 3, "8–12", 120, 0, 2],
+    [["Leg press 45°", "Agachamento hack", "Agachamento no Smith"], 4, "8–12", 120, 0, 1],
+    [["Panturrilha no leg press", "Panturrilha em pé", "Panturrilha sentado"], 4, "10–15", 60, 0, 0],
+    [["Elevação pélvica", "Agachamento búlgaro", "Passada com halteres"], 3, ["8–12", "10–15/lado", "10–15/lado"], 90, 0, 1],
+    [["Cadeira flexora", "Mesa flexora", "Flexora em pé"], 3, ["10–15", "10–15", "10–15/lado"], 75, 0, 0],
+    [["Extensão no banco romano", "Extensão lombar na máquina", "Superman no solo"], 3, "10–15", 60, 0, 0]] },
+};
+// Ficha nova do app: acrescente no fim, com id e data novos. As antigas ficam, para o histórico saber o nome delas
+const FICHAS = [{ id: "2026-12", nome: "Ficha 1", desde: "2026-12-23", TREINOS: FICHA_1 }];
+
+// ---------- Mobilidade ----------
+const m = (n, q, x, ...subs) => ({ n, q, x, subs: subs.map(([n, q, x]) => ({ n, q, x })) });
+const TORAX = m("Extensão torácica no rolo", "2 × 8", "Rolo na altura das escápulas, mãos na nuca.", ["Extensão no encosto da cadeira", "2 × 8", "Encosto na altura das escápulas."], ["Deitado sobre toalha enrolada", "60 s", "Toalha atravessada sob as escápulas."]);
+const GIRO = m("Rotação torácica em quatro apoios", "8 por lado", "Mão na nuca, cotovelo para o teto.", ["Livro aberto", "8 por lado", "Deitado de lado, abra o braço como uma página."], ["Rotação sentado", "8 por lado", "Braços cruzados no peito, gire só o tronco."]);
+const PEITO = m("Peitoral no batente da porta", "30 s por lado", "Antebraço no batente e um passo à frente.", ["Deitado no rolo de braços abertos", "60 s", "Rolo ao longo da coluna."], ["Peitoral na polia", "30 s por lado", "Segure a polia e gire o corpo para o outro lado."]);
+const ANJO = m("Anjo na parede", "10 repetições", "Costas e braços encostados na parede.", ["Y no banco inclinado", "10 repetições", "Aqui, sem peso."], ["Deslize na parede com elástico", "10 repetições", "Elástico nos punhos, suba os antebraços."]);
+const NUCA = m("Retração cervical", "8 de 5 s", "Queixo para trás, sem baixar a cabeça.", ["Nuca na parede", "8 de 5 s", "Empurre a nuca de leve contra a parede."], ["Retração cervical deitado", "8 de 5 s", "Empurre a nuca de leve contra o colchonete."]);
+const SERRATIL = m("Flexão na parede com avanço das escápulas", "12 repetições", "No fim, empurre a parede e afaste as escápulas.", ["Flexão no banco com avanço das escápulas", "12 repetições", "A mesma flexão, com as mãos num banco."], ["Soco com elástico", "12 por lado", "Elástico preso atrás. No fim, leve o ombro à frente."]);
+const MOB = [TORAX, GIRO, PEITO, ANJO, NUCA, SERRATIL];
+const mob = t => !t ? MOB : [TORAX, GIRO, PEITO, ANJO, t === "A" || t === "C" ? SERRATIL : NUCA];
+
+// ---------- Ordem e corridas ----------
+// Sequência sugerida. P = corrida principal (dia só dela), L = corrida leve (extra)
+const ORDEM = ["A", "B", "C", "P", "D", "E"];
+const CORRIDAS = { P: { id: "P", nome: "Corrida principal", dia: "Quinta", sub: "Dia só de corrida" }, L: { id: "L", nome: "Corrida leve", dia: "Segunda", sub: "Depois do treino A" } };
+// Trecho: { n: nome, k: "anda" | "leve" | "forte", s: segundos ou null (sem tempo fixo), kmh, km }
+const anda = s => ({ n: "Caminhe", k: "anda", s, kmh: 5 }), leve = (s, kmh = 6.5) => ({ n: "Trote leve", k: "leve", s, kmh }), forte = (s, kmh, n = "Forte") => ({ n, k: "forte", s, kmh });
+const rep = (n, ...x) => Array.from({ length: n }, () => x.map(y => ({ ...y }))).flat();
+const comeco = [["8 × (1 min de trote, 2 andando)", rep(8, leve(60), anda(120))], ["6 × (2 min de trote, 2 andando)", rep(6, leve(120), anda(120))], ["6 × (3 min de trote, 1 andando)", rep(6, leve(180), anda(60))]];
+const solto = (km, kmh, txt) => [txt, [{ n: "Trote leve", k: "leve", s: null, kmh, km }]];
+const L1 = solto(2.4, 6.5, "2,4 km leves, andando nas ladeiras"), L2 = solto(2.4, 6.8, "2,4 km leves, sem andar"), L3 = solto(1.6, 6.5, "1,6 km leves, e ande o resto");
+const LEVE = [...comeco, ["3 × (5 min de trote, 1 andando)", rep(3, leve(300), anda(60))], L1, L1, L1, L3, L2, L2, L2, L3, L2, L2, L2, L3];
+const METAS_TESTE = [{ w: 8, pace: "8:15", seg: 1188, km: 2.4 }, { w: 12, pace: "7:45", seg: 1116, km: 2.4 }, { w: 16, pace: "7:15", seg: 1044, km: 2.4 }];
+// Testes, tiros e longos começam com 3 min andando
+const teste = (w, kmh) => { const { pace, seg, km } = METAS_TESTE.find(x => x.w === w); return ["Teste de 2,4 km", [anda(180), leve(600), { n: "Teste: 2,4 km no seu melhor ritmo", k: "forte", s: null, kmh, km }], { pace, seg }]; };
+const acel = n => ["20 min leves e " + n + " × 20 s acelerando", [leve(1200), ...rep(n, forte(20, 11, "Acelere, solto"), anda(90))]];
+const tiro = (n, kmh) => [n + " × (1 min forte, 1 min leve)", [anda(180), leve(600), ...rep(n, forte(60, kmh), leve(60, 6))]];
+const longo = kmh => ["3 × 6 min fortes, com 2 min de trote", [anda(180), leve(600), ...rep(3, forte(360, kmh, "Forte e constante"), leve(120, 6))]];
+const dezMin = ["2 × (10 min de trote, 2 andando)", rep(2, leve(600), anda(120))];
+// No dia só de corrida, 3 min andando antes; a leve vem depois do treino A, já aquecido
+const PACE = [...[...comeco, dezMin].map(([t, x]) => [t, [anda(180), ...x]]), acel(4), acel(5), acel(6), teste(8, 7.3), tiro(8, 8.5), tiro(10, 8.5), tiro(12, 8.5), teste(12, 7.7), longo(7.5), tiro(12, 9), longo(7.8), teste(16, 8.3)];
+const FASES = ["Correr sem parar", "Base", "Velocidade", "Ritmo"];
+
+// Pergunta de primeiro uso. nv = nível da pausa, que define a retomada
+const NIVEIS = [{ nv: 0, txt: "Estou treinando" }, { nv: 1, txt: "Parei há até 3 semanas" }, { nv: 2, txt: "Parei entre 3 semanas e 3 meses" }, { nv: 3, txt: "Parei há mais de 3 meses" }];
+
+T.data = { EX, EX_ANTIGO, GRUPOS, FICHAS, MOB, mob, CORRIDAS, LEVE, PACE, FASES, METAS_TESTE, NIVEIS,
+  // Ficha em uso: a do usuário, se ele criou uma, senão a última do app
+  get TREINOS() { return (T.store?.estado?.ficha || FICHAS[FICHAS.length - 1]).TREINOS; },
+  get ORDEM() { const t = T.data.TREINOS; return ORDEM.filter(x => x === "P" || t[x]); },
+  // corrida("P" | "L", semana 1 a 16) → { titulo, segs, meta: { pace, seg } | null, fase, min, km previstos }
+  corrida(t, wk) { const [titulo, segs, meta = null] = (t === "P" ? PACE : LEVE)[wk - 1]; let s = 0, km = 0;
+    for (const x of segs) { const q = x.s ?? (meta ? meta.seg : x.km / x.kmh * 3600); s += q; km += x.km ?? q * x.kmh / 3600; }
+    return { titulo, segs: segs.map(x => ({ ...x })), meta: meta && { ...meta }, fase: FASES[Math.floor((wk - 1) / 4)], min: Math.round(s / 60), km: Math.round(km * 10) / 10 }; } };
+}

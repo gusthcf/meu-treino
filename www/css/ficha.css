@@ -1,0 +1,26 @@
+/* Editor de ficha */
+.fi-topo{display:flex;justify-content:space-between;align-items:center}.fi-desc{width:auto!important;margin:-6px -12px 0 0}
+.fi-nome{display:flex;align-items:center;gap:8px;margin-left:-2px}.fi-nome input{flex:1;height:56px;border:0;border-radius:12px;background:none;font-size:clamp(34px,10.5vw,42px);font-weight:800;letter-spacing:-.03em;color:var(--tinta);padding:0 2px;outline:none;text-overflow:ellipsis}.fi-nome:focus-within input{background:var(--ctl);padding:0 10px}
+.tela-ficha .ev-sub{margin-top:4px}.fi-f{margin-top:18px}
+.fi-cab{display:flex;align-items:center;margin-top:18px}.fi-cab p{margin-top:2px;font-size:17px;color:var(--fraca)}.fi-cab .icb{margin-right:-10px}
+.fi-ex{margin-top:6px}.fi-l{display:flex;align-items:center}.fi-l .li{flex:1;min-height:82px;padding-right:0}.lista>.fi-li:first-child{border-top:0}
+.fi-al{display:grid;place-items:center;width:48px;height:64px;margin-right:-14px;touch-action:none;color:var(--fraca);flex:none;cursor:grab}
+.fi-li{position:relative;background:var(--sup)}.fi-dup{display:flex;align-items:center;gap:8px;padding:12px 0 0;font-size:16px;font-weight:700}
+.lista>.fi-li.par.p2{border-top-color:transparent}.fi-li.par.p2::before{z-index:2}
+.fi-li.mao{z-index:5;border-radius:20px;border-top-color:transparent!important}.fi-li.mao::after{content:"";position:absolute;inset:0 -12px;border-radius:20px;background:color-mix(in srgb,var(--tinta) 9%,transparent);pointer-events:none}.fi-li.mao .fi-dup,.fi-li.mao::before{visibility:hidden}
+.fi-li.abre,.fi-li.cai{transition:transform 180ms var(--sai)}
+.fi-inc{margin:12px -4px 0;width:calc(100% + 8px)!important}
+/* Preso embaixo, por cima da lista */
+.fi-pe{position:sticky;bottom:0;z-index:4;margin:24px -24px calc(-1*(var(--base) + 20px));padding:18px 20px var(--base);background:linear-gradient(transparent,var(--sup) 18px)}
+.fi-des{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;padding:4px 8px 4px 20px;min-height:52px;border-radius:26px;background:var(--ctl);font-weight:600;line-height:1.15}.fi-des button{height:44px;padding:0 14px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+/* folhas */
+.fi-pas{display:grid;grid-template-columns:1fr 64px 108px 64px;align-items:center;gap:4px;padding:0 4px;margin-top:12px;font-size:18px;font-weight:700}.fi-pas b{text-align:center;justify-self:center;font-size:22px;letter-spacing:-.02em;white-space:nowrap}.fi-pas .bt{min-height:52px}
+.fi-h{font-size:18px;font-weight:800;padding:0 4px;margin:24px 0 10px}.fi-h+.lista{margin-top:-6px}.fi-n{font-size:16px;line-height:1.35;padding:10px 4px 0}.fi-n0{padding:0 4px;margin-top:-6px;font-size:16px}
+.fi-op button{font-size:17px}.fi-pr{grid-auto-columns:auto}.fi-out{display:flex;align-items:center;gap:10px;margin:8px 4px 0;font-weight:600}.fi-out input{width:64px;height:48px;border:0;border-radius:16px;background:var(--ctl);text-align:center;font-size:18px;font-weight:700;margin-left:6px}.fi-out .bt{width:auto;margin-left:auto;text-decoration:underline;text-underline-offset:3px}
+.fi-sb{display:flex;align-items:center;gap:14px;text-align:left}.fi-sb .mini{width:52px;height:52px}.fi-duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fi-ct{position:sticky;top:26px;z-index:3;background:var(--sup);margin:0 -20px;padding:0 20px 10px}.fi-ct .ev-busca{margin:12px 0 0}.fi-ct h2{font-size:28px;font-weight:800;line-height:1.02;letter-spacing:-.02em;padding:2px 4px 0}
+.fi-gs{display:flex;gap:6px;overflow-x:auto;margin:10px -20px 0;padding:0 20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.fi-gs::-webkit-scrollbar{display:none}.fi-gs button{flex:none;height:44px;padding:0 16px;border-radius:22px;background:var(--ctl);font-size:16px;font-weight:600;white-space:nowrap}.fi-gs [aria-pressed=true]{background:var(--tinta);color:var(--sobre);font-weight:700}
+#fi-li .li{min-height:80px}#fi-li .li:disabled{opacity:.5}.fi-meu{border-top:1.5px solid var(--fio)}.fi-mais{display:grid!important;place-items:center;color:var(--tinta)}
+.fi-cm{padding-top:14px}.fi-av{display:grid;gap:12px;padding:0 4px}.fi-av .ic{flex:none}.fi-bom{padding:18px 4px 0;font-weight:700}.fi-lt{width:32px;height:32px;border-radius:10px;font-size:16px}.fl-corpo .ev-mus{padding:0 4px}
+.fi-dias{grid-template-columns:repeat(3,1fr)!important}
+.fi-mus li{grid-template-columns:118px 1fr 84px}.fi-mus .num{white-space:nowrap}

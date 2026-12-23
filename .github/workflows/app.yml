@@ -1,0 +1,40 @@
+name: App
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: write, pages: write, id-token: write }
+concurrency: { group: app, cancel-in-progress: true }
+jobs:
+  # O app da Tela de Início: endereço fixo no GitHub Pages
+  site:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.pub.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: sed -i "s/const VERSAO = \"local\"/const VERSAO = \"${GITHUB_SHA::8}\"/" www/sw.js && grep -q "${GITHUB_SHA::8}" www/sw.js
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: www }
+      - id: pub
+        uses: actions/deploy-pages@v4
+  # O app nativo: MeuTreino.ipa sem assinatura. Quem assina é o Sideloadly ou o AltStore, com o seu Apple ID
+  iphone:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && npx cap sync ios
+      - name: Compilar
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            MARKETING_VERSION=1.0 CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -60
+      - name: Empacotar
+        run: |
+          mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/App.app Payload/ && zip -qry MeuTreino.ipa Payload && ls -la MeuTreino.ipa
+      - name: Guardar para baixar
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release view app >/dev/null 2>&1 || gh release create app --title "Meu treino para iPhone" --notes "Baixe o MeuTreino.ipa e instale com o Sideloadly ou o AltStore."
+          gh release upload app MeuTreino.ipa --clobber

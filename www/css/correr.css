@@ -1,0 +1,63 @@
+/* Corrida: preparação, corrida guiada e pergunta de fim. Prefixo co- */
+/* Perfil do esforço: largura = tempo, altura = velocidade */
+.co-perf{display:flex;align-items:flex-end;gap:3px;height:34px}.co-perf.muitos{gap:2px}
+.co-perf i{flex:1 1 0;position:relative;overflow:hidden;border-radius:4px;background:color-mix(in srgb,var(--tinta) 24%,transparent)}
+.co-perf b{position:absolute;inset:0;background:var(--tinta);transform:scaleX(0);transform-origin:0 50%}
+.co-perf .ok b{transform:none}
+.co-perf.gde{height:72px;margin-top:-2px}.co-perf.gde i{border-radius:6px;background:color-mix(in srgb,var(--tinta) 62%,transparent)}.co-perf.gde i[data-k=forte]{background:var(--tinta)}.co-perf.gde i[data-k=anda]{background:color-mix(in srgb,var(--tinta) 26%,transparent)}
+
+/* 1. Preparação */
+.co-hero{position:relative;margin-top:calc(-1*var(--topo));padding:var(--topo) 24px 58px;color:var(--tinta)}
+.co-hero>:not(.pl){position:relative;z-index:1}
+.co-voltar{display:flex;align-items:center;gap:4px;height:44px;margin:0 0 4px -8px;padding:0 10px 0 4px;font-weight:600}
+.co-tit{margin-top:8px;font-size:19px;font-weight:600;line-height:1.25;text-wrap:balance}
+.co-hero .co-vaga{height:clamp(190px,30dvh,270px);margin-top:14px}
+.co-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;margin-top:14px;font-size:18px}
+main[data-f=pronto] .co-chao{margin-top:-34px;z-index:2;padding:24px 20px 0}
+main[data-f=pronto]{padding-bottom:0}
+.co-bloco{margin-bottom:28px;padding:0 4px}.co-bloco>.seg{margin:0 -4px}.co-bloco .t-sec{margin-bottom:12px}.co-bloco>p:not(.fraco)+p:not(.fraco){margin-top:8px}
+.co-bloco.nota,.co-bloco.fraco{padding:0 8px}
+.co-volta-p{padding:18px;border-radius:var(--r-aviso);background:var(--ctl)}.co-volta-p .t-sec{margin-bottom:6px}.co-volta-p .bt{margin-top:14px;background:var(--sup);font-size:17px}
+.co-trechos{margin:10px 0 4px}.co-vel{font-size:23px;letter-spacing:-.02em;white-space:nowrap}.co-vel small{font-size:16px;font-weight:600;letter-spacing:0}
+.co-nivel{flex:none;width:10px;height:36px;border-radius:4px;background:linear-gradient(0deg,var(--tinta) var(--h,60%),var(--vago) 0)}.co-nivel[data-k=anda]{--h:34%}.co-nivel[data-k=leve]{--h:66%}.co-nivel[data-k=forte]{--h:100%}
+.co-bloco .lista.fina .li{padding-left:0;padding-right:0}
+.co-dica{margin-top:8px;font-size:16px}.co-dia{width:64px}
+.co-pe{position:sticky;bottom:0;z-index:3;margin:0 -20px;padding:12px 20px calc(var(--base) + 4px);background:linear-gradient(transparent,var(--sup) 14px)}
+
+/* 2. Correndo */
+.co-corre,.co-confere{position:relative;z-index:1;display:flex;flex-direction:column;height:100%;padding:calc(var(--topo) + 4px) 24px var(--base)}
+.co-linha1{display:flex;justify-content:space-between;gap:12px;margin-top:12px;font-weight:600}
+.co-linha2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:8px;min-height:44px}
+.co-linha2 h1{font-size:44px;font-weight:800;line-height:1;letter-spacing:-.03em;white-space:nowrap;margin-left:-2px}.co-linha2 h1.medio{font-size:min(8.6vw,34px)}.co-linha2 h1.longo{font-size:min(7.2vw,28px);letter-spacing:-.02em}
+.co-linha2 p{font-size:32px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}.co-linha2 small{font-size:18px;font-weight:600;letter-spacing:0}
+.co-rel{margin:14px 0 0 -10px;font-size:min(45vw,24dvh,176px);font-weight:800;line-height:.85;letter-spacing:-.06em;white-space:nowrap;transform-origin:30% 60%}
+.co-rel[data-n="5"]{font-size:min(36.5vw,24dvh,145px);line-height:1.03}.co-rel[data-n="7"]{font-size:min(26vw,24dvh,102px);line-height:1.46}
+.co-palco{position:relative;flex:1;min-height:0}
+.co-corre .co-vaga{position:absolute;inset:-26px -8px 14px}
+main[data-k=pausa] .co-vaga{top:0}
+.co-lado{position:absolute;top:2px;width:48px;height:48px;border-radius:24px;background:color-mix(in srgb,var(--tinta) 13%,transparent)}.co-lado.e{left:-4px}.co-lado.d{right:-4px}
+.co-baixo{margin:0 -4px}
+.co-dep{padding:0 4px;margin-bottom:12px;font-size:19px;line-height:1.25;min-height:24px}
+.co-ctl{display:grid;grid-template-columns:64px 1fr 64px;gap:10px}.co-ctl .bt:not(.rd){padding:4px 12px}.co-ctl .co-enc{grid-column:1/-1}
+/* Luz: acesa no trote, meia-luz na caminhada. Só a opacidade muda */
+.co-meia{position:absolute;inset:0;opacity:0;transition:opacity var(--t-luz) var(--entra-sai);background:radial-gradient(120% 74% at 30% 30%,color-mix(in srgb,var(--meio) 55%,var(--sombra)),var(--sombra) 62%)}
+main[data-k=anda] .co-meia{opacity:1}main[data-k=antes] .co-meia{opacity:.5}
+/* Chão e vento correndo para trás */
+.co-vento{position:absolute;inset:0;opacity:0;transition:opacity var(--t-luz) var(--entra-sai)}main[data-k=leve] .co-vento,main[data-k=forte] .co-vento{opacity:1}main[data-k=anda] .co-vento{opacity:.55}
+.co-vento i{position:absolute;left:0;top:var(--y);width:var(--w);height:5px;border-radius:3px;background:var(--cor);transform:translateX(560px);animation:co-vento calc(var(--passo,1.5s)*var(--v)) linear var(--q) infinite}
+.co-vento i:nth-child(-n+3){--cor:#ffffff6e}.co-vento i:nth-child(n+4){--cor:color-mix(in srgb,var(--tinta) 17%,transparent)}
+.co-vento i:nth-child(1){--y:50%;--w:58px;--v:1;--q:-.3s}.co-vento i:nth-child(2){--y:56%;--w:46px;--v:1.25;--q:-1s}.co-vento i:nth-child(3){--y:64%;--w:40px;--v:1.1;--q:-.7s}
+.co-vento i:nth-child(4){--y:calc(var(--piso,79%) - 2%);--w:84px;--v:.8;--q:-.2s}.co-vento i:nth-child(5){--y:calc(var(--piso,79%) + .2%);--w:190px;--v:.8;--q:-.75s}.co-vento i:nth-child(6){--y:calc(var(--piso,79%) - .6%);--w:76px;--v:.7;--q:-.5s}.co-vento i:nth-child(7){--y:calc(var(--piso,79%) + .9%);--w:52px;--v:.8;--q:-1.05s}
+main[data-k=anda] .co-vento i{animation-duration:calc(var(--passo,1.5s)*var(--v)*1.5)}main[data-k=anda] .co-vento i:nth-child(-n+3),main[data-k=pausa] .co-vento i,main[data-k=antes] .co-vento i{animation:none}
+@keyframes co-vento{from{transform:translateX(560px)}to{transform:translateX(-200px)}}
+/* Trava contra toques */
+.co-trava{position:absolute;inset:0;z-index:4;display:none;align-items:flex-end;padding:0 20px var(--base)}
+.co-travada .co-trava{display:flex}.co-travada .co-ctl,.co-travada .co-lado{visibility:hidden}
+.co-trava .bt{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}.co-trava span{position:relative;display:flex;align-items:center;gap:10px}
+.co-trava i{position:absolute;inset:0;background:color-mix(in srgb,var(--sobre) 30%,transparent);transform:scaleX(0);transform-origin:0 50%;transition:transform 160ms var(--some)}.co-trava .indo i{transform:none;transition:transform 700ms linear}
+
+/* 3. O relógio acabou com o app fechado */
+.co-confere>p{margin-top:10px;font-size:19px;line-height:1.3}.co-confere .co-vaga{position:absolute;inset:10px 0 14px}
+.co-confere>.bt,.co-confere>.co-dois{width:auto;margin:0 -4px}
+.co-dois{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px!important}
+.co-min{text-align:center;font-size:22px;padding:14px 0 4px}.co-min b{font-size:70px;line-height:1;letter-spacing:-.04em}

@@ -1,0 +1,31 @@
+/* Plano: ficha, etapa, corrida, consulta e ajustes */
+.pl2-et{margin-top:24px}.pl2-et p{margin-top:5px}.pl2-et .bt{margin-top:14px}
+.pl2-col{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;align-items:end;margin:18px 0 10px;text-align:center}
+.pl2-col li{display:grid;gap:3px;justify-items:stretch}.pl2-col i{display:block;border-radius:10px;background:var(--ctl)}.pl2-col b{font-size:16px;font-weight:700;color:var(--fraca)}.pl2-col span{height:20px;font-size:14px;font-weight:600;line-height:20px;color:var(--fraca);white-space:nowrap;margin:0 -4px}
+.pl2-col .ag i{background:var(--tinta)}.pl2-col .ag b,.pl2-col .ag span{color:var(--tinta);font-weight:800}
+.pl2-n{font-size:16px;margin-top:12px}.pl2-e{margin-top:14px}
+.pl2-tr{margin-top:8px}.pl2-tr .li{min-height:80px}.li .pl2-px{display:inline-block;margin-top:3px;font-size:15px;font-weight:700}
+.pl2-px::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--tinta);margin-right:7px}
+.pl2-b,.pl2-b2{margin:18px -4px 0;width:calc(100% + 8px)}.pl2-b2{margin-top:10px}
+.pl2-fs{margin-top:16px}
+/* cabeçalho de um treino: palco de borda a borda com o boneco no canto */
+.pl2-cab{position:relative;margin-top:calc(-1*var(--topo));padding:var(--topo) 24px 20px;min-height:calc(var(--topo) + 262px);overflow:hidden;contain:paint}
+.pl2-cab>*{position:relative;z-index:1}.pl2-cab p{font-size:18px;margin-top:5px;max-width:43%;line-height:1.25}.pl2-cab h1{margin-top:6px}
+.pl2-cab .pl2-fig{position:absolute;z-index:0;right:16px;bottom:10px;width:56%;height:210px}.pl2-fig>span{position:absolute;inset:0}
+.pl2-du{display:flex;gap:22px;margin-top:20px;font-size:23px;letter-spacing:-.015em}.pl2-du+.fraco{margin-top:3px}
+.pl2-ex{margin-top:12px}.pl2-ex .li{min-height:84px}.pl2-kg{font-size:17px;font-weight:700;white-space:nowrap}
+.lista>.pl2-dup{display:flex;align-items:center;gap:8px;padding:14px 0 2px;font-size:16px;font-weight:700}
+.lista>.pl2-dup+li{border-top:0}.lista>.par.p2{border-top:0;position:relative}.par.p2::before{content:"";position:absolute;left:30px;top:-11px;height:22px;width:4px;border-radius:2px;background:var(--tinta)}
+.pl2-fd{padding:6px 4px 0}.pl2-fd b{font-size:19px}.pl2-h3{padding:0 4px}
+/* corrida */
+.pl2-pas{display:grid;grid-template-columns:72px 1fr 72px;align-items:center;margin:20px -4px 0;text-align:center}.pl2-pas p{line-height:1.1}.pl2-pas b{display:block;font-size:28px;letter-spacing:-.02em}
+.centro.pl2-n{text-align:center;margin-top:8px}
+.pl2-run{margin-top:24px;line-height:1.3}.pl2-run>p:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.pl2-run>p:first-child b{font-size:20px}
+.pl2-pf{display:flex;align-items:flex-end;gap:2px;height:38px;margin:10px 0 9px}.pl2-pf i{border-radius:4px;background:var(--tinta);min-width:3px}
+.pl2-w li{display:grid;grid-template-columns:44px 1fr;align-items:baseline;padding:10px 0;line-height:1.28}.pl2-w li>b{font-size:19px}.pl2-w span{display:block;font-size:16px}
+.pl2-w .ag>b{display:grid;place-items:center;width:36px;height:36px;margin-left:-8px;border-radius:12px;background:var(--tinta);color:var(--sobre)}.pl2-w .ag>p{font-weight:700}
+/* consulta */
+.pl2-com{display:grid;gap:14px;padding:16px 4px 0}.pl2-com dt{color:var(--fraca)}.pl2-com dd{font-size:42px;font-weight:800;letter-spacing:-.035em;line-height:1}.pl2-tx{display:grid;gap:10px;padding:18px 4px 0;line-height:1.35}
+.pl2-pq{padding:4px 4px 0}.pl2-pq h3{font-size:18px;font-weight:800;margin-top:16px}.pl2-pq p{margin-top:3px;line-height:1.38}
+.pl2-op{padding-top:16px;grid-template-columns:repeat(3,1fr)!important}.pl2-op button:last-child{grid-column:span 2}
+input[type=date]{min-width:0;font-variant-numeric:tabular-nums}
