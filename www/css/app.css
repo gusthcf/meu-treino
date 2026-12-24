@@ -50,6 +50,7 @@ b,strong{font-weight:750}
 /* ---------- telas ---------- */
 /* A tela com rolagem é o padrão. .fixa = altura exata do aparelho, sem rolagem (Hoje, Treino, Corrida, Fim) */
 main{display:block;position:relative;max-width:520px;margin:0 auto;min-height:100dvh;background:var(--fundo);color:var(--tinta);padding:var(--topo) 24px calc(var(--base) + 20px)}
+main::before{content:"";position:fixed;z-index:4;top:0;left:0;right:0;height:calc(var(--sat)*1.3);pointer-events:none;background:linear-gradient(var(--fundo) 66%,transparent);opacity:0;transition:opacity 160ms}.rolou main::before{opacity:1}
 main.com-abas{padding-bottom:calc(var(--abas) + 28px)}
 main.fixa{height:100dvh;min-height:0;padding:0;overflow:hidden}
 .fantasma{position:fixed!important;pointer-events:none;overflow:hidden;margin:0!important}
@@ -113,10 +114,10 @@ main.fixa{height:100dvh;min-height:0;padding:0;overflow:hidden}
 
 /* ---------- folhas ---------- */
 .chao{position:relative;background:var(--sup);color:var(--tinta);border-radius:var(--r-folha) var(--r-folha) 0 0;padding:16px 20px var(--base)}
-dialog#folha{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;color:var(--tinta);overflow:hidden}
+dialog#folha{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;color:var(--tinta);overflow:hidden;overflow:clip}
 dialog#folha::backdrop{background:none}
 .fl-veu{position:absolute;inset:0;background:#05080d;opacity:0;transition:opacity var(--t-folha) var(--sai)}
-.fl-corpo{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--sup);border-radius:var(--r-folha) var(--r-folha) 0 0;transform:translateY(100%);transition:transform var(--t-folha) var(--sai);box-shadow:0 60px 0 var(--sup)}
+.fl-corpo{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--sup);border-radius:var(--r-folha) var(--r-folha) 0 0;transform:translateY(100%);transition:transform var(--t-folha) var(--sai);box-shadow:0 150px 0 var(--sup),0 300px 0 var(--sup),0 450px 0 var(--sup);will-change:transform}
 .fl-rola{flex:0 1 auto;overflow:auto;overscroll-behavior:contain;padding:0 20px calc(var(--base) + 4px);scrollbar-width:none}
 .fl-alca{position:relative;flex:none;height:24px;touch-action:none}
 .fl-alca::after{content:"";position:absolute;top:9px;left:50%;margin-left:-18px;width:36px;height:5px;border-radius:3px;background:var(--vago)}

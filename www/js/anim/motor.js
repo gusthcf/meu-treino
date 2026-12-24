@@ -15,7 +15,7 @@ const gira = (v, k, g) => { const c = cos(g), s = sin(g), x = cruz(k, v), d = pt
 const Y = [0, 1, 0];
 
 // ── Corpo: medidas de um homem de 1,75 m ──
-const O = { coluna: 54, coxa: 43, canela: 42, braco: 31, ante: 26, punho: 7, tornozelo: 8, bola: 13, quadril: 9.5, ombro: 18.5, pescoco: 10 };
+const O = { coluna: 54, coxa: 43, canela: 42, braco: 31, ante: 26, punho: 7, tornozelo: 8, bola: 13, quadril: 9.5, ombro: 18.2, pescoco: 12.2 };
 
 // ── Esqueleto ──
 const PADRAO = { quadril: [0, 93, 0], tronco: 0, lombar: 0, toracica: 0, pescoco: 0, cabeca: 0, giro: 0, rola: 0, torce: 0, dobra: 0, escapula: [0, 0], braco: { ang: [4, 60], cot: 8 }, perna: { ang: [0, 0], joe: 0 } };
@@ -105,7 +105,7 @@ const sino = v => { const N = 200, V = [], S = [0]; for (let i = 0; i <= N; i++)
 const SOBE = sino(x => suave(0, .4, x) * suave(0, .62, 1 - x) * (1 - .2 * Math.exp(-(((x - .5) / .17) ** 2)))), DESCE = sino(x => suave(0, .5, x) * suave(0, .5, 1 - x));
 
 // ── Pincel: cada forma é o contorno de elipsoides projetados, unidos dois a dois ──
-const NDIR = 30, DIR = Array.from({ length: NDIR }, (_, i) => [cos(i / NDIR * 2 * PI), sin(i / NDIR * 2 * PI)]);
+const NDIR = 40, DIR = Array.from({ length: NDIR }, (_, i) => [cos(i / NDIR * 2 * PI), sin(i / NDIR * 2 * PI)]);
 class Cena {
   constructor(vista) {
     const a = vista.giro * RAD, b = vista.alto * RAD; this.r = [cos(a), 0, -sin(a)]; this.v = [sin(a) * cos(b), sin(b), cos(a) * cos(b)]; this.u = [-sin(a) * sin(b), cos(b), -cos(a) * sin(b)];
@@ -158,6 +158,8 @@ const MUSC = {
 const NOMES = Object.keys(MUSC);
 const RESPIRA = s => suave(.2, .55, s) * (1 - suave(.75, .95, s)); // quanto cada altura do tronco abre com o ar (cm)
 
+// Lados de um membro como curva contínua (pelos pontos do meio), para a silhueta não mostrar os cortes. l = [x, y, x, y...]
+const liso = (P, l, cont) => { const n = l.length; cont ? P.lineTo(l[0], l[1]) : P.moveTo(l[0], l[1]); if (n < 6) { P.lineTo(l[n - 2], l[n - 1]); return; } for (let i = 2; i < n - 2; i += 2) { const f = i >= n - 4; P.quadraticCurveTo(l[i], l[i + 1], f ? l[i + 2] : (l[i] + l[i + 2]) / 2, f ? l[i + 3] : (l[i + 1] + l[i + 3]) / 2); } };
 // ── Volume: cada peça ganha um degradê atravessado no membro, virado para a luz (de cima, à esquerda) ──
 const LUZ = [-.55, -.83], raioDe = b => b.r !== undefined ? b.r : sqrt(max(b.a, b.c));
 const degrade = (ctx, tons, bs, solto) => {
@@ -184,14 +186,14 @@ const corpo = (C, J, ex) => {
     const L = []; for (let i = 0; i <= LEQUE; i++) { const t = a0 + da * i / LEQUE, x = cos(t), y = sin(t); L.push([x, y, max(-1, min(1, (x * LUZ[0] + y * LUZ[1]) * 1.2)) * mix(p[3], q[3], i / LEQUE), 1, bx * 1.06, by * 1.06, fora]); }
     return { bs: [...bs.slice(0, k), ...L.map(() => j), ...bs.slice(k + 1)], ex: [...E2.slice(0, k), ...L, ...E2.slice(k + 1)], k0: k, km: k + LEQUE / 2, k1: k + LEQUE }; };
   const pele = (ctx, E, { bs, ex }, de, ate, tom, sombra) => {
-    if (sombra) contato(ctx, E, corrente(sombra, E.vao)); const R = E.c[tom + "Faixas"], N = R.length, salto = E.mini ? 4 : 1;
+    if (sombra) contato(ctx, E, corrente(sombra, E.vao)); const R = E.c[tom + "Faixas"], N = R.length, salto = E.mini ? 6 : 1;
+    { const P = new Path2D(), lado = (i, k) => { const b = bs[i], n = ex[i], d = n[6] && k * n[6] < 0 ? 4 : 0; return [b.x + n[d] * b.r * k, b.y + n[d + 1] * b.r * k]; }, l1 = [], l2 = []; for (let i = de; i <= ate; i++) l1.push(...lado(i, -1)); for (let i = ate; i >= de; i--) l2.push(...lado(i, 1)); liso(P, l1); liso(P, l2, 1); P.closePath(); ctx.fillStyle = E.c[tom][1]; ctx.fill(P); } // fundo no tom do meio
     for (const i of [de, ate]) { if (i && i < bs.length - 1 && de !== ate && bs.length > 18) continue; // pontas redondas, com o mesmo tom das faixas naquele ponto
       const b = bs[i], [nx, ny, K0] = ex[i], K = abs(K0) < .02 ? .02 : K0, x = nx * b.r / K, y = ny * b.r / K, g = ctx.createLinearGradient(b.x + x, b.y + y, b.x - x, b.y - y), t = E.c[tom]; [.04, .46, .86, 1].forEach((p, k) => g.addColorStop(p, t[k])); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.fill(); }
-    { const P = new Path2D(), lado = (i, k) => { const b = bs[i], n = ex[i], d = n[6] && k * n[6] < 0 ? 4 : 0; return [b.x + n[d] * b.r * k, b.y + n[d + 1] * b.r * k]; }; for (let i = de; i <= ate; i++) { const q = lado(i, -1); i === de ? P.moveTo(q[0], q[1]) : P.lineTo(q[0], q[1]); } for (let i = ate; i >= de; i--) { const q = lado(i, 1); P.lineTo(q[0], q[1]); } P.closePath(); ctx.fillStyle = E.c[tom][1]; ctx.fill(P); } // fundo no tom do meio
     for (let j = 0; j < N; j += salto) { // faixa j: do tom j/N até um pouco depois do próximo, para não sobrar fresta
-      const P = new Path2D(), a = j ? 1 - 2 * j / N : 9, z = j + salto >= N ? -9 : 1 - 2 * (j + salto * 1.6) / N, volta = [];
-      for (let i = de; i <= ate; i++) { const b = bs[i], [nx, ny, K0] = ex[i], K = abs(K0) < .001 ? .001 : K0, p = max(-1, min(1, a / K)), q = max(-1, min(1, z / K)), e = ex[i], ip = e[6] && p * e[6] < 0, iq = e[6] && q * e[6] < 0, x = b.x + (ip ? e[4] : nx) * b.r * p, y = b.y + (ip ? e[5] : ny) * b.r * p; i === de ? P.moveTo(x, y) : P.lineTo(x, y); volta.push(b.x + (iq ? e[4] : nx) * b.r * q, b.y + (iq ? e[5] : ny) * b.r * q); }
-      for (let i = volta.length - 2; i >= 0; i -= 2) P.lineTo(volta[i], volta[i + 1]); P.closePath(); ctx.fillStyle = R[j]; ctx.fill(P); }
+      const P = new Path2D(), a = j ? 1 - 2 * j / N : 9, z = j + salto >= N ? -9 : 1 - 2 * (j + salto * 1.6) / N, ida = [], volta = [];
+      for (let i = de; i <= ate; i++) { const b = bs[i], [nx, ny, K0] = ex[i], K = abs(K0) < .001 ? .001 : K0, p = max(-1, min(1, a / K)), q = max(-1, min(1, z / K)), e = ex[i], ip = e[6] && p * e[6] < 0, iq = e[6] && q * e[6] < 0, x = b.x + (ip ? e[4] : nx) * b.r * p, y = b.y + (ip ? e[5] : ny) * b.r * p; ida.push(x, y); volta.push(b.x + (iq ? e[4] : nx) * b.r * q, b.y + (iq ? e[5] : ny) * b.r * q); }
+      const v2 = []; for (let i = volta.length - 2; i >= 0; i -= 2) v2.push(volta[i], volta[i + 1]); liso(P, ida); liso(P, v2, 1); P.closePath(); ctx.fillStyle = R[j]; ctx.fill(P); }
   };
   // Músculos acesos, pintados sobre a peça e recortados pela silhueta dela
   const musculos = (ctx, E, P, peca, faz, fraco = 1) => {
@@ -439,13 +441,26 @@ const paleta = (el, cor) => {
   const cx = document.createElement("i"); cx.style.display = "none"; const letra = el.closest("[data-e]")?.dataset.e, mz = MATIZ[letra] || NEUTRO; if (mz) ["--h", "--c", "--m"].forEach((k, i) => cx.style.setProperty(k, mz[i])); const alvo = []; GRUPOS.forEach((n, i) => { let t = TONS_DE[letra]?.[n] || TONS[n]; const m = n === "musculo" && cor ? cor : over[i][0]; if (m) t = [over[i][1] || null, m, over[i][2] || null]; t.forEach((x, k) => { if (x) { const e = document.createElement("i"); e.style.color = x; cx.append(e); alvo.push([n, k, e]); } }); }); el.append(cx);
   const c = {}, lidas = alvo.map(([n, k, e]) => [n, k, getComputedStyle(e).color]), chave = lidas.map(x => x[2]).join(); cx.remove(); if (GUARDA.has(chave)) return GUARDA.get(chave);
   for (const n of GRUPOS) c[n] = []; for (const [n, k, x] of lidas) c[n][k] = rgba(x); for (const n of GRUPOS) { c[n][0] ||= mistura(c[n][1], W, .42); c[n][2] ||= mistura(c[n][1], K, .28); }
-  c.muscBase = c.musculo.map(x => mistura(x, c.corpo[0], .5)); c.muscBorda = c.musculo.map(x => mistura(c.musculo[0], c.corpo[0], .6)); c.muscPalido = c.musculo.map(x => mistura(x, [255, 217, 189], .82)); const esc = c.roupa[2]; for (const n of ["corpo", "corpoL"]) { const p = [.04, .46, .86, 1], t = c[n]; t[3] ||= t[2]; c[n + "Faixas"] = Array.from({ length: 16 }, (_, i) => { const x = (i + .5) / 16; let k = 0; while (k < 2 && x > p[k + 1]) k++; return mistura(t[k], t[k + 1], lim((x - p[k]) / (p[k + 1] - p[k]))); }); } for (const n in c) c[n] = c[n].map(x => css(x)); c.contorno = css(esc, .26); c.sombra = css(mistura(esc, K, .3), .42); c.sombra0 = css(mistura(esc, K, .3), 0); GUARDA.set(chave, c); return c;
+  c.muscBase = c.musculo.map(x => mistura(x, c.corpo[0], .5)); c.muscBorda = c.musculo.map(x => mistura(c.musculo[0], c.corpo[0], .6)); c.muscPalido = c.musculo.map(x => mistura(x, [255, 217, 189], .82)); const esc = c.roupa[2]; for (const n of ["corpo", "corpoL"]) { const p = [.04, .46, .86, 1], t = c[n]; t[3] ||= t[2]; c[n + "Faixas"] = Array.from({ length: 24 }, (_, i) => { const x = (i + .5) / 24; let k = 0; while (k < 2 && x > p[k + 1]) k++; return mistura(t[k], t[k + 1], lim((x - p[k]) / (p[k + 1] - p[k]))); }); } for (const n in c) c[n] = c[n].map(x => css(x)); c.contorno = css(esc, .17); c.sombra = css(mistura(esc, K, .3), .42); c.sombra0 = css(mistura(esc, K, .3), 0); GUARDA.set(chave, c); return c;
 };
 
 // ── Exercícios ──
 const VISTAS = { lado: { giro: 20, alto: 9 }, frente: { giro: 90, alto: 5 }, "tres quartos": { giro: 48, alto: 11 }, costas: { giro: -90, alto: 5 }, "tres quartos costas": { giro: -48, alto: 11 } };
 const EX = {}, PRONTO = {};
-const RITMO = { sobe: 1.2, cima: .35, desce: 2, baixo: .35 };
+const RITMO = { sobe: 1.15, cima: .3, desce: 1.8, baixo: .3 };
+// ── Vida: o que o corpo inteiro faz enquanto uma parte dele trabalha ──
+// Só as mãos e os pés ficam presos onde a pose mandou; o resto do corpo reage à carga e os ossos se acertam (IK).
+// apoio: "pe" = em pé e solto, "sentado", "deitado" ou "preso" (ombros ou tronco num aparelho)
+const LIGA = ["barra", "barraW", "smith", "alavanca", "voador", "polia", "elastico", "roda", "paralela", "assistida", "lateral", "barraFixa"];
+const apoioDe = (d, P) => { const p = P[0], eq = (d.eq || []).map(x => x[0]), q = p.quadril, braco = p.bracoD || p.braco || {}, perna = p.pernaD || p.perna || {}; if (d.ciclo || d.isometrico || p.raiz || d.quieto) return "preso"; if (abs(p.tronco) > 70 && q[1] < 60) return "deitado";
+  if (eq.includes("hack") || eq.includes("smith") || eq.includes("legpress") || eq.includes("parede") || eq.includes("batente") || eq.includes("apoioPeito") || braco.presa || !perna.pe && !(p.pernaE || {}).pe) return "preso"; return q[1] > 78 ? "pe" : q[1] > 45 && eq.some(n => n === "assento" || n === "banco" || n === "cadeira") ? "sentado" : "preso"; };
+const FORCA = { pe: 1, sentado: .5, deitado: .5, preso: .22 };
+// e = andamento da carga (0 a 1), r = quanto ele adianta em relação a 0,14 s atrás (vai de - a +), a = aceleração (-1 a 1), t = relógio que não volta
+const vive = (E, pose, { e, r, a, t }) => { const k = FORCA[E.apoio], mexe = E.troncoFixo, em = E.apoio === "pe", p = pose, s1 = sin(t * 1.13), s2 = sin(t * .71 + 1.3), s3 = sin(t * 1.93 + .4);
+  if (p.quadril) { const q = p.quadril; p.quadril = em ? [q[0] + (mexe ? 5.5 * r + .9 * e : 0) + .3 * s2, q[1] - (mexe ? 1.1 * max(0, a) + .35 : 0) - .15 * s1 * s1, (q[2] || 0) + .8 * s1] : [q[0], q[1], (q[2] || 0) + .3 * s1 * k]; }
+  p.tronco += (mexe && em ? -13 * r - 1.6 * e : mexe && E.apoio === "sentado" ? -7 * r - .8 * e : 0) + .45 * s2 * k; p.toracica = (p.toracica || 0) - (E.apoio === "deitado" ? 3.2 : 2.4) * e * (mexe ? 1 : 0) * (E.apoio === "preso" ? .5 : 1) - 3 * r * k;
+  p.dobra = (p.dobra || 0) + .8 * s1 * k; p.torce = (p.torce || 0) + .9 * s2 * k; p.pescoco = (p.pescoco || 0) + (mexe ? 9 * r + 1.4 * e : 5 * r) * max(k, .5) + .5 * s3; p.cabeca = (p.cabeca || 0) + (1.2 * s2 + .6 * s3) * max(k, .4) - 5 * r * max(k, .5);
+  if (em) p.bacia = [(p.bacia?.[0] || 0) + .8 * s2, (p.bacia?.[1] || 0) + 1.3 * s1]; return p; };
 const prepara = nome => {
   if (PRONTO[nome]) return PRONTO[nome]; let d = EX[nome]; if (!d) return null; if (typeof d === "string") return prepara(d); if (d.de) { const { de, ...resto } = d; d = funde(EX[de], resto); if (resto.poses) d.poses = resto.poses; if (resto.musculos) d.musculos = resto.musculos; if (resto.eq) d.eq = resto.eq; }
   const P = []; let ant = PADRAO; for (const p of d.poses) { ant = troca(ant, p); if (ant.raiz) delete ant.quadril; P.push(ant); }
@@ -458,6 +473,8 @@ const prepara = nome => {
   const n = P.length - 1, seq = d.seq || (n ? [[0, "fim", r.sobe, r.cima], ["fim", 0, r.desce, r.baixo]] : [[0, 0, 4, 0]]);
   const E = { ...d, nome, P, v, seq, total: d.ciclo || seq.reduce((s, x) => s + x[2] + x[3], 0) };
   const C = n > 1 ? nos(P, !!d.ciclo) : P; // pontos de controle da curva
+  E.apoio = apoioDe(d, P); E.troncoFixo = P.every(p => p.tronco === undefined || abs(p.tronco - P[0].tronco) < 9) && !P.some(p => p.quadril && P[0].quadril && abs(p.quadril[1] - P[0].quadril[1]) > 4);
+  E.livreMaos = E.apoio !== "preso" && !(d.eq || []).some(([n]) => LIGA.includes(n)) && !P.some(p => p.bracoD || p.bracoE); // halteres: um braço chega um instante depois do outro, nunca iguais
   E.poseEm = d.ciclo ? u => redonda(C, u) : u => curva(P, C, u); // u: 0 = primeira pose, 1 = última
   // O que chega um pouco depois: a cabeça atrás do tronco; o antebraço atrás do braço quando a mão está livre; o pé atrás da canela
   const solto = p => { const r = {}; for (const k of ["pescoco", "cabeca"]) r[k] = p[k]; for (const k in p) if (p[k]?.ang) { if (k[0] === "b") r[k] = { cot: p[k].cot }; else if (p[k].tornozelo != null) r[k] = { tornozelo: p[k].tornozelo }; } return r; }, livre = P.map(solto), LC = n > 1 ? nos(livre) : livre;
@@ -467,8 +484,10 @@ const prepara = nome => {
       const volta = b === 0, onda = volta ? DESCE : SOBE, D = dur + min(.45 * pausa, .2), x = t / D, atraso = min(.06, .4 * pausa), resto = dur + pausa - D; let e = onda(x), l = onda((t - atraso) / D);
       if (x > 1 && resto > .5) { const m = .012 * (1 - cos(2 * PI * (t - D) / resto)) / 2; e -= m; l -= m; } // pausa longa: o corpo segura, não congela
       const forca = volta ? 1 - e ** 1.7 : e ** .6, padrao = a === 0 && b === "fim" || a === "fim" && b === 0; // o músculo pega antes de a carga andar e solta por último
-      const pose = padrao ? junta(E.poseEm(volta ? 1 - e : e), curva(livre, LC, volta ? 1 - l : l)) : junta(entre(P[a], P[b], e), entre(livre[a], livre[b], l));
-      const w = padrao ? (1 + (volta ? -1 : 1) * cos(PI * t / (dur + pausa))) / 2 : (1 + cos(2 * PI * g / E.total * max(1, Math.round(E.total / 3.8)))) / 2; pose.ar = w; // solta o ar no esforço, puxa na volta
+      let pose = padrao ? junta(E.poseEm(volta ? 1 - e : e), curva(livre, LC, volta ? 1 - l : l)) : junta(entre(P[a], P[b], e), entre(livre[a], livre[b], l));
+      if (E.livreMaos && padrao) { const f = onda((t - .055) / D), q = E.poseEm(volta ? 1 - f : f); pose.bracoD = pose.braco; pose.bracoE = junta({ braco: q.braco }, { braco: curva(livre, LC, volta ? 1 - onda((t - .055 - atraso) / D) : onda((t - .055 - atraso) / D)).braco || {} }).braco; }
+      { const antes = onda((t - .14) / D), sg = volta ? -1 : 1, pico = padrao ? 5.5 / D / D : 6 / D / D; pose = vive(E, pose, { e: padrao ? volta ? 1 - e : e : 0, r: sg * (e - antes), a: lim(sg * onda.a(x) / D / D / pico, -1, 1) * suave(0, .14, x) * (1 - suave(.86, 1, x)), t: t0 }); }
+      const w = padrao ? (1 + (volta ? -1 : 1) * cos(PI * t / (dur + pausa))) / 2 : (1 + cos(2 * PI * g / E.total * max(1, Math.round(E.total / 3.8)))) / 2; pose.ar = w * 1.7; // solta o ar no esforço, puxa na volta
       return { pose, u: volta ? 1 - e : e, f: forca, a: onda.a(x) / D / D * (volta ? -1 : 1) }; } t -= dur + pausa; } return { pose: { ...P[0] }, u: 0, f: 0, a: 0 }; };
   E.J0 = resolve(P[0]); E.J1 = resolve(P[n]);
   // Enquadramento: caixa de tudo o que aparece em qualquer fase, para a câmera não mexer
@@ -484,7 +503,7 @@ const prepara = nome => {
 const quadro = (ctx, E, est, pose, u, w, h, mini, q) => { // desenha uma pose no retângulo (0, 0, w, h)
   const J = resolve(pose), C = new Cena(E.v), c = mini ? E.caixaMini : E.caixa, m = mini ? 3 : 6, bw = c[2] - c[0] + m * 2, bh = c[3] - c[1] + m * 2, k = min(w / bw, h / bh), livre = h / k - bh;
   ctx.save(); ctx.scale(k, k); ctx.translate((w / k - bw) / 2 + m - c[0], livre / 2 + m - c[1]);
-  const st = { ...est, mini, vao: mini ? 0 : 1.7, ativos: E.musculos || {}, forca: E.isometrico ? .8 + .2 * sin(u * PI) : mix(.45, 1, q?.f ?? u) }; st.algum = peca => NOMES.some(n => MUSC[n][0] === peca && st.ativos[n]);
+  const st = { ...est, mini, vao: mini ? 0 : 1.3, ativos: E.musculos || {}, forca: E.isometrico ? .8 + .2 * sin(u * PI) : mix(.45, 1, q?.f ?? u) }; st.algum = peca => NOMES.some(n => MUSC[n][0] === peca && st.ativos[n]);
   if (!mini && !E.semChao) { // sombra no chão: uma larga do conjunto e uma curta sob cada pé
     const mancha = (x, y, rx, ry, a) => { ctx.save(); ctx.translate(x, y); ctx.scale(rx, ry); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, est.c.sombra); g.addColorStop(.45, est.c.sombra); g.addColorStop(1, est.c.sombra0); ctx.globalAlpha = a; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 1, 0, 7); ctx.fill(); ctx.restore(); };
     const [sx, sr] = E.sombra || [((c[0] + c[2]) / 2) / (cos(E.v.giro * RAD) || 1e9), 0], b = C.bola([sx, 0, 0], 0); const ar = E.ciclo ? lim((J.quadril[1] - E.J0.quadril[1]) * .03, -.12, .12) : 0; mancha(E.sombra ? b.x : (c[0] + c[2]) / 2 + 4, 1, (sr || (c[2] - c[0]) * .47) * (1 - ar), 7, .62 * (1 - ar)); // na passada a sombra aperta e clareia quando o corpo sobe
@@ -495,17 +514,18 @@ const quadro = (ctx, E, est, pose, u, w, h, mini, q) => { // desenha uma pose no
 };
 
 // ── Relógio único para todas as animações da tela ──
-const vivos = new Set(); let raf = 0;
-const passo = t => { raf = 0; let algum = false; for (const a of vivos) if (a._ativa()) { algum = true; a._anda(t); } if (algum) raf = requestAnimationFrame(passo); }, acorda = () => { if (!raf) raf = requestAnimationFrame(passo); };
+const folha = document.getElementById("folha"), vivos = new Set();
+let raf = 0, quieto = 0;
+const passo = t => { raf = 0; let algum = false; if (t < quieto) { raf = requestAnimationFrame(passo); return; } for (const a of vivos) if (a._ativa()) { algum = true; a._anda(t); } if (algum) raf = requestAnimationFrame(passo); }, acorda = () => { if (!raf) raf = requestAnimationFrame(passo); };
 const calmo = matchMedia("(prefers-reduced-motion: reduce)"), repinta = () => { for (const a of vivos) a._tema(); };
-document.addEventListener("visibilitychange", () => { if (!document.hidden) acorda(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) acorda(); }); folha?.addEventListener("close", acorda);
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", repinta); calmo.addEventListener("change", () => { repinta(); acorda(); });
 new MutationObserver(repinta).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme", "data-tema"] });
 
 const monta = (el, nome, { mini = false, parado = false, cor, velocidade = 1, palido = false } = {}) => {
   const E = prepara(nome); if (!E) return null;
   const cv = document.createElement("canvas"), ctx = cv.getContext("2d"); cv.style.cssText = "display:block;width:100%;height:100%"; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "Execução: " + nome); el.replaceChildren(cv);
-  let est = { c: paleta(el, cor), palido, flash: 0 }, t = 0, antes = 0, toca = !parado, fixo = parado ? 1 : null, visto = false, w = 0, h = 0, nitidez = 1, lento = 0;
+  let est = { c: paleta(el, cor), palido, flash: 0 }, t = 0, antes = 0, toca = !parado, fixo = parado ? 1 : null, visto = false, w = 0, h = 0, nitidez = 1, custo = 0;
   const pinta = () => {
     if (!w || !h) return; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); const d = cv.width / w; ctx.setTransform(d, 0, 0, d, 0, 0);
     if (calmo.matches && fixo == null && !mini) { // sem movimento: o início cheio e o fim a 35%
@@ -514,9 +534,9 @@ const monta = (el, nome, { mini = false, parado = false, cor, velocidade = 1, pa
   };
   const mede = () => { const r = el.getBoundingClientRect(), d = max(1, min(3, devicePixelRatio || 1) * nitidez); w = r.width; h = r.height || r.width; cv.width = Math.round(w * d); cv.height = Math.round(h * d); pinta(); };
   const a = {
-    _ativa: () => toca && visto && !calmo.matches && !document.hidden && cv.isConnected, _tema: () => { if (!cv.isConnected) return a.fim(); est.c = paleta(el, cor); pinta(); },
+    _ativa: () => toca && visto && !calmo.matches && !document.hidden && cv.isConnected && !(folha?.open && !folha.contains(cv)), _tema: () => { if (!cv.isConnected) return a.fim(); est.c = paleta(el, cor); pinta(); },
     _anda: agora => { const dt = antes ? agora - antes : 0; t += min(.05, dt / 1000) * velocidade; antes = agora;
-      lento = lento * .95 + (dt > 24 && dt < 200 ? .05 : 0); if (lento > .5 && nitidez > .55) { nitidez *= .75; lento = 0; mede(); } else pinta(); }, // aparelho lento: menos pixels, mesmo movimento
+      const i = performance.now(); pinta(); custo = custo * .95 + (performance.now() - i) * .05; if (custo > 11 && nitidez > .55) { nitidez *= .75; custo = 0; mede(); } }, // aparelho lento: menos pixels, mesmo movimento. Conta o tempo de desenhar, porque na economia de bateria o iPhone mostra 30 quadros mesmo sem esforço
     para() { toca = false; }, toca() { toca = true; fixo = null; antes = 0; pinta(); acorda(); },
     fase(x) { toca = false; fixo = lim(x); pinta(); }, tempo(s) { toca = false; fixo = null; t = s; pinta(); }, total: E.total, tocando: () => toca,
     clareia() { const i = performance.now(), f = n => { const x = (n - i) / 300; est.flash = x < 1 ? sin(PI * lim(x)) : 0; if (!a._ativa()) pinta(); if (x < 1 && cv.isConnected) requestAnimationFrame(f); }; if (!calmo.matches) requestAnimationFrame(f); }, // o músculo clareia uma vez (série concluída)
@@ -525,5 +545,9 @@ const monta = (el, nome, { mini = false, parado = false, cor, velocidade = 1, pa
   };
   const io = new IntersectionObserver(l => { visto = l[l.length - 1].isIntersecting; antes = 0; if (visto) acorda(); }), ro = new ResizeObserver(mede); vivos.add(a); io.observe(cv); ro.observe(el); mede(); return a;
 };
-T.anim = { monta, tem: n => n in EX, proporcao: n => { const E = prepara(n); return E ? (E.caixa[2] - E.caixa[0] + 12) / (E.caixa[3] - E.caixa[1] + 12) : 1; }, define: o => { for (const n in o) { EX[n] = o[n]; } for (const n in PRONTO) delete PRONTO[n]; }, nomes: () => Object.keys(EX), musculos: NOMES, equipamentos: Object.keys(EQ), vistas: VISTAS, _: { resolve, prepara, O, EQ, quadro, paleta } };
+// Enquanto uma folha sobe, os bonecos de trás esperam: o aparelho cuida só da subida
+const segura = ms => { quieto = performance.now() + ms; };
+// Calcula as medidas de cada exercício aos poucos, com o app parado, para as listas abrirem prontas
+let adianta = null; const adiantar = () => { adianta ??= Object.keys(EX); const n = adianta.shift(); if (!n) return; if (!document.hidden && performance.now() > quieto) try { prepara(n); } catch {} else adianta.push(n); setTimeout(adiantar, 70); }; setTimeout(adiantar, 1800);
+T.anim = { monta, segura, tem: n => n in EX, proporcao: n => { const E = prepara(n); return E ? (E.caixa[2] - E.caixa[0] + 12) / (E.caixa[3] - E.caixa[1] + 12) : 1; }, define: o => { for (const n in o) { EX[n] = o[n]; } for (const n in PRONTO) delete PRONTO[n]; }, nomes: () => Object.keys(EX), musculos: NOMES, equipamentos: Object.keys(EQ), vistas: VISTAS, _: { resolve, prepara, O, EQ, quadro, paleta } };
 }

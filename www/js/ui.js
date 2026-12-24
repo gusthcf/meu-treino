@@ -39,7 +39,10 @@ const DE_PE = "Em pé";
 const monta = (el, nome, op = {}) => { if (!T.anim?.monta) return null; for (const n of [nome, DE_PE]) try { if (n && T.anim.tem(n)) { const a = T.anim.monta(el, n, n === nome ? op : { ...op, parado: true }); if (a) { a.nome = n; return a; } } } catch (e) { console.warn("Boneco:", n, e); } return null; };
 const proporcao = nome => { try { return T.anim.proporcao(T.anim.tem(nome) ? nome : DE_PE) || 1; } catch { return 1; } };
 // Miniaturas: liga todo [data-anim] dentro da raiz. Paradas; data-vivo anima. Só monta quando entra na tela
-const olho = window.IntersectionObserver && new IntersectionObserver(l => { for (const x of l) if (x.isIntersecting) { olho.unobserve(x.target); encaixa(x.target); } }, { rootMargin: "120px" });
+const olho = window.IntersectionObserver && new IntersectionObserver(l => { for (const x of l) if (x.isIntersecting) { olho.unobserve(x.target); espera.push(x.target); } if (espera.length && !vez) vez = requestAnimationFrame(monteUns); }, { rootMargin: "120px" });
+// Montar um boneco custa uns milissegundos: entram poucos por quadro, os que se mexem primeiro, para nenhuma folha engasgar enquanto abre
+let espera = [], vez = 0;
+const monteUns = () => { const t = performance.now(); espera.sort((a, b) => b.hasAttribute("data-vivo") - a.hasAttribute("data-vivo")); do { const e = espera.shift(); if (e.isConnected) { encaixa(e); if (!calmo.matches) e.firstChild?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "ease-out" }); } } while (espera.length && performance.now() - t < 5); vez = espera.length ? requestAnimationFrame(monteUns) : 0; };
 const encaixa = e => { if (!e.isConnected) return; const n = e.dataset.anim, vivo = e.hasAttribute("data-vivo"), s = document.createElement("span"); s.setAttribute("aria-hidden", "true"); e.replaceChildren(s); e._boneco = monta(s, n, { mini: !e.hasAttribute("data-cheio"), parado: !vivo }); };
 T.anima = (raiz = document) => { for (const e of raiz.querySelectorAll("[data-anim]")) if (e._anim !== e.dataset.anim) { e._anim = e.dataset.anim; e._boneco?.fim?.(); olho ? olho.observe(e) : encaixa(e); } };
 
@@ -130,12 +133,13 @@ T.folha = (html, acoes = {}, aoFechar, op = {}) => {
   const e = op.t ? eTreino(op.t) : m?.dataset.e; e ? d.dataset.e = e : delete d.dataset.e; d.classList.toggle("noite", !op.t && !!m?.classList.contains("noite"));
   if (!d.querySelector(".fl-corpo")) { d.innerHTML = '<div class="fl-veu"></div><div class="fl-corpo"><div class="fl-alca"></div><div class="fl-rola"><div class="fl-dentro"></div></div></div>'; }
   const el = d.querySelector(".fl-dentro"), c = corpo(), f = { el, aoFechar, fecha: () => fechaFolha(f), troca(h, dir = 1) { if (fo !== f) return; poe(h, dir); } };
-  const poe = (h, dir) => { const antes = c.offsetHeight; el.innerHTML = h; rola().scrollTop = 0; T.anima(el); (el.querySelector("[autofocus],h2") || c).focus?.({ preventScroll: true }); if (dir && !calmo.matches) { el.animate([{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: "none" }], { duration: 220, easing: SAI }); const dif = c.offsetHeight - antes; if (dif > 0 && !d.classList.contains("fl-mao")) c.animate([{ transform: `translateY(${dif}px)` }, { transform: "none" }], { duration: 260, easing: SAI }); } };
+  const poe = (h, dir) => { const antes = c.offsetHeight; el.innerHTML = h; rola().scrollTop = 0; T.anima(el); (el.querySelector("[autofocus],h2") || c).focus?.({ preventScroll: true }); if (dir && !calmo.matches) { el.animate([{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: "none" }], { duration: 220, easing: SAI }); const dif = c.offsetHeight - antes; if (dif && !d.classList.contains("fl-mao")) c.animate([{ transform: `translateY(${dif}px)` }, { transform: "none" }], { duration: 280, easing: SAI }); } };
   const reabre = fo || d.classList.contains("fl-fecha"); fo = f; el.innerHTML = html; for (const h of el.querySelectorAll("h2")) h.tabIndex = -1; rola().scrollTop = 0; d.classList.remove("fl-fecha", "fl-solta", "fl-mao"); c.style.transform = "";
   T.liga(d, { fecha: f.fecha, ...acoes }); const clique = d.onclick; d.onclick = ev => { if (ev.target.classList?.contains("fl-veu")) return f.fecha(); clique(ev); };
   d.oncancel = ev => { ev.preventDefault(); f.fecha(); }; d.onclose = () => { if (fo === f && !d.open) { fo = null; esvazia(); f.aoFechar?.(); } };
-  if (nova) { d.showModal(); d.offsetWidth; } else if (reabre && !calmo.matches) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: SAI });
-  d.classList.add("fl-aberta"); el.querySelector("h2")?.focus({ preventScroll: true }); T.anima(el); return f; };
+  if (nova) { T.anim?.segura?.(400); c.style.visibility = "hidden"; d.showModal(); c.style.visibility = ""; d.scrollTop = 0; c.getBoundingClientRect(); } // escondida, ela não recebe o foco; com foco fora da tela, o navegador rolava a folha até o meio e a subida sumia
+  else if (reabre && !calmo.matches) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: SAI });
+  d.classList.add("fl-aberta"); T.anima(el); const foca = () => { if (fo === f && !el.contains(document.activeElement)) el.querySelector("h2")?.focus({ preventScroll: true }); }; nova ? setTimeout(foca, 420) : foca(); return f; };
 T.folhaAberta = () => !!fo;
 // Arrastar para fechar: segue o dedo 1:1; fecha pela distância ou pela velocidade
 { let y0 = 0, x0 = 0, dy = 0, v = 0, ty = 0, tt = 0, modo = null;
@@ -179,3 +183,5 @@ T.som = { acorda() { try { ac ||= new (window.AudioContext || window.webkitAudio
 let trava, quer = false; T.acesa = async on => { quer = on; try { if (on && !trava) { const t = await navigator.wakeLock.request("screen"); if (!quer || trava) return void t.release(); trava = t; t.onrelease = () => { if (trava === t) trava = null; }; } else if (!on && trava) { await trava.release(); trava = null; } } catch {} };
 document.addEventListener("visibilitychange", () => { if (!document.hidden && quer) T.acesa(true); });
 }
+// Com a tela rolada, um véu cobre a faixa do relógio do iPhone
+addEventListener("scroll", () => document.body.classList.toggle("rolou", scrollY > 6), { passive: true });
