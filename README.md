@@ -8,7 +8,7 @@ Diário de treino e corrida para iPhone. Um só código, dois jeitos de instalar
 Os treinos anotados ficam só no iPhone. Em Plano, "Guardar cópia" gera um arquivo para restaurar em outro aparelho ou no outro jeito de instalar.
 
 `www/` é o app. `ios/` é o projeto do Xcode, feito com Capacitor. O fluxo em `.github/workflows/app.yml` atualiza os dois a cada envio.
-A fonte Gabarito está em `www/fontes`, com a licença dela.
+A fonte Archivo está em `www/fontes`, com a licença dela.
 
 Movimentos conferidos com desenhos de Workout Guide (Bryl Lim) e Everkinetic (CC BY-SA 4.0), stickfit (CC BY 4.0) e tv-exercise-figures (MIT). As animações foram escritas do zero; nenhum desenho foi copiado.
 

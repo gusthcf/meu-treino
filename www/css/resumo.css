@@ -25,7 +25,7 @@ main:not(.re-novo) .re-chao{padding:26px 20px calc(var(--base) + 8px)}
 .re-bloco .lista .li{padding-left:0;padding-right:0}
 .re-rec p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .re-prox+.re-bloco,.re-leve+.re-bloco{margin-top:26px}
-.re-ex{align-items:flex-start;padding:11px 0;line-height:1.28}.re-ex .num{overflow-wrap:anywhere}.re-ex em{display:flex;align-items:center;gap:3px;font-style:normal;font-size:16px;font-weight:700}
+.re-ex{align-items:flex-start;padding:11px 0;line-height:1.28}.re-ex .num{overflow-wrap:anywhere}.re-ex em{color:var(--texto-rec);display:flex;align-items:center;gap:3px;font-style:normal;font-size:16px;font-weight:700}
 .re-comp{display:grid;gap:10px}.re-comp li{display:grid;grid-template-columns:62px 1fr 56px;align-items:center;gap:10px}.re-comp i{height:26px;border-radius:8px;overflow:hidden}.re-comp u{display:block;height:100%;border-radius:8px;background:var(--vago);transform-origin:0 50%}.re-comp .eu u{background:var(--tinta)}.re-comp b{text-align:right}
 .re-acoes{display:grid;gap:4px}.re-acoes .bt{margin-top:0}
 .re-apaga{color:var(--perigo)!important;margin:0 auto}

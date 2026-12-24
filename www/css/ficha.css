@@ -5,13 +5,13 @@
 .fi-cab{display:flex;align-items:center;margin-top:18px}.fi-cab p{margin-top:2px;font-size:17px;color:var(--fraca)}.fi-cab .icb{margin-right:-10px}
 .fi-ex{margin-top:6px}.fi-l{display:flex;align-items:center}.fi-l .li{flex:1;min-height:82px;padding-right:0}.lista>.fi-li:first-child{border-top:0}
 .fi-al{display:grid;place-items:center;width:48px;height:64px;margin-right:-14px;touch-action:none;color:var(--fraca);flex:none;cursor:grab}
-.fi-li{position:relative;background:var(--sup)}.fi-dup{display:flex;align-items:center;gap:8px;padding:12px 0 0;font-size:16px;font-weight:700}
+.fi-li{position:relative;background:var(--fundo)}.fi-dup{display:flex;align-items:center;gap:8px;padding:12px 0 0;font-size:16px;font-weight:700}
 .lista>.fi-li.par.p2{border-top-color:transparent}.fi-li.par.p2::before{z-index:2}
 .fi-li.mao{z-index:5;border-radius:20px;border-top-color:transparent!important}.fi-li.mao::after{content:"";position:absolute;inset:0 -12px;border-radius:20px;background:color-mix(in srgb,var(--tinta) 9%,transparent);pointer-events:none}.fi-li.mao .fi-dup,.fi-li.mao::before{visibility:hidden}
 .fi-li.abre,.fi-li.cai{transition:transform 180ms var(--sai)}
 .fi-inc{margin:12px -4px 0;width:calc(100% + 8px)!important}
 /* Preso embaixo, por cima da lista */
-.fi-pe{position:sticky;bottom:0;z-index:4;margin:24px -24px calc(-1*(var(--base) + 20px));padding:18px 20px var(--base);background:linear-gradient(transparent,var(--sup) 18px)}
+.fi-pe{position:sticky;bottom:0;z-index:4;margin:24px -24px calc(-1*(var(--base) + 20px));padding:18px 20px var(--base);background:linear-gradient(transparent,var(--fundo) 18px)}
 .fi-des{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;padding:4px 8px 4px 20px;min-height:52px;border-radius:26px;background:var(--ctl);font-weight:600;line-height:1.15}.fi-des button{height:44px;padding:0 14px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
 /* folhas */
 .fi-pas{display:grid;grid-template-columns:1fr 64px 108px 64px;align-items:center;gap:4px;padding:0 4px;margin-top:12px;font-size:18px;font-weight:700}.fi-pas b{text-align:center;justify-self:center;font-size:22px;letter-spacing:-.02em;white-space:nowrap}.fi-pas .bt{min-height:52px}

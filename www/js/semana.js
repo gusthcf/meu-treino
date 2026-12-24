@@ -2,7 +2,7 @@
 window.T = window.T || {};
 {
 const X = T.esc, S = () => T.store, E = () => S().estado, R = () => T.regras;
-const DIAS = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"], L7 = "STQQSSD";
+const DIAS = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"];
 const corre = t => t === "P" || t === "L", maius = s => s[0].toUpperCase() + s.slice(1);
 const nome = t => t === "P" ? "Corrida principal" : t === "L" ? "Corrida leve" : R().fichaAtual(E()).TREINOS[t]?.nome || "Treino " + t;
 const letra = (t, cls = "") => `<span class="letra ${cls}" data-e="${corre(t) ? "P" : t}" aria-hidden="true">${corre(t) ? T.ic("corre", 22) : X(t)}</span>`;
@@ -10,41 +10,39 @@ const iDia = d => (T.data2(d).getDay() + 6) % 7;
 const quando = (d, hoje = T.hoje()) => { const n = T.dias(hoje, d); return n === 0 ? "hoje" : n === 1 ? "amanhã" : n > 1 && n < 7 ? DIAS[iDia(d)] : n < 14 ? "próxima " + DIAS[iDia(d)] : "depois"; };
 const lista = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l.at(-1);
 
-// Uma linha por dia: feito, previsto ou descanso. Com `troca`, tocar na linha muda o treino daquele dia
-const listaDias = (w, troca) => { const itens = w.dias.filter(x => x.feito.length || x.t || x.livre); return `<ol class="lista sm-l">${itens.map(x => { const dd = x.hoje ? "Hoje" : maius(DIAS[iDia(x.d)]), fe = x.feito;
-      const li = (ic, tit, sub, muda) => { const m = `${ic}<span class="cresce"><b>${X(tit)}</b><span class="fraco">${sub}</span></span>`; return `<li>${troca && muda ? `<button class="li tq" data-faz="abreDia" data-d="${x.d}">${m}<span class="sm-tr">${muda}</span></button>` : `<div class="li">${m}</div>`}</li>`; };
-      if (fe.length) return li(letra(fe[0], "ok"), lista([...new Set(fe)].map(nome)), `${dd}, ${x.marcado ? "você marcou" : "feito"}${x.leve ? ". Depois, corrida leve" : ""}`, x.marcado && "Mudar");
-      if (!x.t) return li(`<span class="letra sm-v" aria-hidden="true">${T.ic("coracao", 22)}</span>`, "Descanso", `${dd}. Tudo já cabe nos outros dias`, "Trocar");
-      return li(letra(x.t), nome(x.t), `${dd}${x.fixo ? ", você escolheu" : ""}${x.leve ? ". Depois, corrida leve" : ""}`, "Trocar"); }).join("")}</ol>`; };
+// Uma linha por dia que tem treino, para mostrar como a semana fica
+const listaDias = w => `<ol class="lista sm-l">${w.dias.filter(x => x.t).map(x => `<li><div class="li">${letra(x.t)}<span class="cresce"><b>${X(nome(x.t))}</b><span class="fraco">${maius(DIAS[iDia(x.d)])}${x.leve ? ". Depois, corrida leve" : ""}</span></span></div></li>`).join("")}</ol>`;
 
 let aberta = false;
 const naD = d => (/^(sáb|dom)/.test(DIAS[iDia(d)]) ? "no " : "na ") + DIAS[iDia(d)];
-// Tudo o que a pessoa mexe aqui fica em rascunho (quer, fixo, marc, rep) até tocar em Guardar
-const abre = (o = {}) => { if (aberta) return; const hoje = T.hoje(), w0 = R().semana(E(), S().logs(), hoje), inicio = w0.ini, dias7 = w0.dias.map(x => x.d);
+// Sua semana: sete linhas, uma por dia. Tocar num dia abre as escolhas dele. Fica em rascunho (quer, fixo, marc, rep) até Guardar.
+// o.dia abre direto nas escolhas daquele dia, e aí a escolha já vale
+const abre = (o = {}) => { if (aberta) return; const hoje = T.hoje(), w0 = R().semana(E(), S().logs(), hoje), inicio = w0.ini, dias7 = w0.dias.map(x => x.d), direto = dias7.includes(o.dia);
   const feitos = w0.dias.filter(x => !x.marcado && x.feito.some(t => t !== "L")).map(x => x.d), marc = { ...E().marcados }, fixo = { ...(E().semana?.ini === inicio && E().semana.fixo) }, quer = new Set(w0.dias.filter(x => !x.passou && x.quer && !feitos.includes(x.d)).map(x => x.d));
   const idos = () => [...feitos, ...dias7.filter(d => marc[d] && !feitos.includes(d))], conta = () => R().semana({ ...E(), marcados: marc, semana: { ini: inicio, dias: [...idos(), ...quer], fixo } }, S().logs(), hoje);
-  let rep = false; const cost = () => { const h = R().habitoDe(E(), [...idos(), ...quer], hoje).map(n => DIAS[n].slice(0, 3)); return `<button class="sm-rep tq" data-faz="rep" aria-pressed="${rep}"><i aria-hidden="true">${T.ic("ok", 18, 3.6)}</i><span><b>Fazer assim toda semana</b><span class="fraco">${rep && h.length ? maius(lista(h)) : "Desligado: vale só esta"}</span></span></button>`; };
-  const corpo = () => { const w = conta(), vagos = w.dias.filter(x => x.passou && !x.feito.length), v = vagos.slice(-3).map(x => DIAS[iDia(x.d)]), temP = w.ficam.includes("P"), forca = w.ficam.filter(t => t !== "P").map(nome);
-    const sobra = !quer.size && !idos().length ? "Semana de folga. Quando você voltar, eu recomeço do ponto certo." : w.ficam.length ? `Fica para a próxima: ${lista([...forca, ...(temP ? ["corrida principal"] : [])])}.` : "";
-    return `<div class="sm-dias" role="group" aria-label="Dias da semana">${w.dias.map((x, i) => { const fe = x.feito.find(t => t !== "L") || x.feito[0], on = quer.has(x.d), n = +x.d.slice(8), base = `${DIAS[i]}, dia ${n}`, cor = fe && (corre(fe) ? "P" : fe);
-      return fe && !x.marcado ? `<span class="sm-d feito" data-e="${cor}" role="img" aria-label="${base}: ${X(nome(fe))}, feito"><small>${L7[i]}</small><b>${T.ic("ok", 20, 3.2)}</b></span>`
-        : x.passou ? `<button class="sm-d tq ${fe ? "feito" : "foi"}" ${fe ? `data-e="${cor}"` : ""} data-faz="abreDia" data-d="${x.d}" aria-label="${base}: ${fe ? X(nome(fe)) + ", você marcou. Mudar" : "já passou. Marcar que treinei"}"><small>${L7[i]}</small><b class="num">${fe ? T.ic("ok", 20, 3.2) : n}</b></button>`
-        : `<button class="sm-d tq${x.hoje ? " hj" : ""}" data-faz="dia" data-d="${x.d}" aria-pressed="${on}" aria-label="${base}${x.hoje ? ", hoje" : ""}"><small>${L7[i]}</small><b class="num">${n}</b></button>`; }).join("")}</div>
-${v.length ? `<p class="sm-dica">${T.ic("info", 20)}<span>Já treinou ${v.length < 2 ? v[0] : v.slice(0, -1).join(", ") + " ou " + v.at(-1)}? Toque no dia e me conte.</span></p>` : ""}
-${listaDias(w, true)}
-${sobra ? `<p class="apoio sm-r">${X(sobra)}</p>` : ""}${cost()}`; };
-  const tela = () => `<h2>Sua semana</h2><p class="apoio">${iDia(hoje) === 6 ? "Hoje é domingo, o último dia dela." : iDia(hoje) ? `Hoje é ${DIAS[iDia(hoje)]}: montei o que falta até domingo.` : "Montei de hoje até domingo."} Toque num dia para tirar ou pôr.</p><div class="sm-c">${corpo()}</div><div class="fl-pe fixo"><button class="bt" data-faz="guarda">Guardar a semana</button>${o.evo && w0.definida ? '<button class="bt txt" data-faz="evo">Ver quantas vezes fui</button>' : ""}</div>`;
-  // Um dia só: qual treino fazer nele, ou qual foi feito
-  let dia = null; const escolhe = d => { const w = conta(), x = w.dias.find(y => y.d === d), passou = d < hoje, F = R().fichaAtual(E()).TREINOS, atual = passou ? marc[d] : x.t;
+  let rep = false; const cost = () => { const h = R().habitoDe(E(), [...idos(), ...quer], hoje).map(n => DIAS[n].slice(0, 3)); return `<button class="li sm-rep tq" data-faz="rep" role="switch" aria-checked="${rep}"><span class="cresce"><b>Fazer assim toda semana</b><span class="fraco">${rep && h.length ? maius(lista(h)) : "Só esta semana"}</span></span><i class="chave" aria-hidden="true"></i></button>`; };
+  const linha = x => { const fe = x.feito.find(t => t !== "L") || x.feito[0], t = fe || x.t, fixa = fe && !x.marcado, tit = fe ? lista([...new Set(x.feito)].map(nome)) : t ? nome(t) : x.passou ? "Sem treino" : "Descanso";
+    const sub = fe ? (x.marcado ? "Você marcou" : "Feito") : x.passou ? "Treinou? Toque para marcar" : t ? [x.fixo ? "Você escolheu" : "", x.leve ? "Depois, corrida leve" : ""].filter(Boolean).join(". ") : "";
+    const m = `<span class="sm-dd${x.hoje ? " hj" : ""}"><b>${x.hoje ? "Hoje" : maius(DIAS[iDia(x.d)].slice(0, 3))}</b><small class="num">${+x.d.slice(8)}</small></span>${t ? letra(t) : '<span class="letra sm-v" aria-hidden="true"></span>'}<span class="cresce${t ? "" : " fraco"}"><b>${X(tit)}</b>${sub ? `<span class="fraco">${sub}</span>` : ""}</span>${fe ? T.ic("ok", 22, 3.2) : T.ic("vai", 20)}`;
+    return `<li>${fixa ? `<div class="li">${m}</div>` : `<button class="li tq" data-faz="abreDia" data-d="${x.d}">${m}</button>`}</li>`; };
+  const corpo = () => { const w = conta(), forca = w.ficam.filter(t => t !== "P").map(nome), l = [...forca, ...(w.ficam.includes("P") ? ["corrida principal"] : [])];
+    const sobra = !quer.size && !idos().length ? "Semana de folga. Na volta, eu recomeço do ponto certo." : l.length ? `Fica para a próxima semana: ${lista(l)}.` : "";
+    return `<ol class="lista sm-7">${w.dias.map(linha).join("")}</ol>${sobra ? `<p class="apoio sm-r">${X(sobra)}</p>` : ""}${cost()}`; };
+  const tela = () => `<h2>Sua semana</h2><p class="apoio">Toque num dia para mudar.</p><div class="sm-c">${corpo()}</div><div class="fl-pe fixo"><button class="bt" data-faz="guarda">Guardar a semana</button></div>`;
+  // Um dia só: qual treino fazer nele, folga, ou qual foi feito
+  let dia = null; const escolhe = d => { const w = conta(), x = w.dias.find(y => y.d === d), passou = d < hoje, F = R().fichaAtual(E()).TREINOS, atual = passou ? marc[d] : quer.has(d) ? x.t : null, qd = d === hoje ? "hoje" : naD(d);
     const onde = t => { const y = w.dias.find(y => y.d !== d && (y.feito.includes(t) || y.t === t)); return y ? { feito: y.feito.includes(t), txt: `${y.feito.includes(t) ? "Feito" : "Está"} ${y.hoje ? "hoje" : naD(y.d)}` } : null; };
-    return `<h2>${passou ? `O que você treinou ${naD(d)}?` : `Qual treino ${d === hoje ? "hoje" : naD(d)}?`}</h2><p class="apoio">${passou ? "Conta na semana e ajusta o resto. Só as cargas daquele dia ficam de fora." : "Eu arrumo os outros dias em volta."}</p><ul class="lista sm-l sm-op">${R().trocaveis(E()).map(t => { const p = onde(t), fora = !passou && p?.feito; return `<li><button class="li tq" data-faz="poe" data-t="${t}" aria-pressed="${t === atual}"${fora ? " disabled" : ""}>${letra(t)}<span class="cresce"><b>${X(nome(t))}</b><span class="fraco">${X(!passou && p ? p.txt : t === "P" ? "Um dia só para correr" : F[t].sub || "")}</span></span>${t === atual ? T.ic("ok", 24, 3.2) : ""}</button></li>`; }).join("")}</ul><div class="fl-pe">${passou ? marc[d] ? '<button class="bt sup" data-faz="poe">Não treinei neste dia</button>' : "" : fixo[d] ? '<button class="bt sup" data-faz="poe">Deixar o app escolher</button>' : ""}<button class="bt txt" data-faz="semana">Voltar</button></div>`; };
-  aberta = true;
-  const f = T.folha(tela(), {
-    dia(b) { const d = b.dataset.d, ant = f.el.querySelectorAll(".sm-l .li").length; quer.has(d) ? quer.delete(d) : quer.add(d); const c = f.el.querySelector(".sm-c"); c.innerHTML = corpo(); const li = c.querySelector(".sm-l"); if (!T.calmo() && ant) T.entra?.(li, { y: 6, x: 0, dur: 200 }); c.querySelector(`[data-d="${d}"]`)?.focus({ preventScroll: true }); },
+    const op = (dados, ic, tit, sub, on, fora) => `<li><button class="li tq" ${dados} aria-pressed="${!!on}"${fora ? " disabled" : ""}>${ic}<span class="cresce"><b>${X(tit)}</b>${sub ? `<span class="fraco">${X(sub)}</span>` : ""}</span>${on ? T.ic("ok", 24, 3.2) : ""}</button></li>`, vago = '<span class="letra sm-v" aria-hidden="true"></span>';
+    const treinos = R().trocaveis(E()).map(t => { const p = onde(t), fora = !passou && p?.feito; return op(`data-faz="poe" data-t="${t}"`, letra(t), nome(t), !passou && p ? p.txt : t === "P" ? "Um dia só para correr" : F[t].sub, t === atual, fora); }).join("");
+    const nada = passou ? op('data-faz="poe"', vago, "Não treinei", "", !marc[d]) : op('data-faz="folga"', vago, d === hoje ? "Hoje não vou" : "Descanso", d === hoje ? "Eu refaço o resto da semana" : "", !quer.has(d));
+    return `<h2>${passou ? `O que você treinou ${qd}?` : `Qual treino ${qd}?`}</h2><p class="apoio">${passou ? "Conta na semana. Só as cargas daquele dia ficam de fora." : "Os outros dias se arrumam em volta."}</p><ul class="lista sm-l sm-op">${treinos}${nada}</ul><div class="fl-pe">${!passou && fixo[d] ? '<button class="bt sup bx" data-faz="solta">Deixar o app escolher</button>' : ""}<button class="bt txt" data-faz="semana">${direto ? "Ver a semana toda" : "Voltar"}</button></div>`; };
+  const grava = txt => { for (const d of dias7) if ((marc[d] || null) !== (E().marcados[d] || null)) S().marca(d, marc[d], hoje); S().planeja([...quer], hoje, rep, fixo); f.fecha(); T.aviso(txt); o.depois?.(); }, volta = txt => direto ? grava(txt) : f.troca(tela(), -1);
+  aberta = true; if (direto) dia = o.dia;
+  const f = T.folha(direto ? escolhe(dia) : tela(), {
     abreDia(b) { dia = b.dataset.d; f.troca(escolhe(dia), 1); }, semana() { f.troca(tela(), -1); },
-    poe(b) { const t = b.dataset.t; if (dia < hoje) { t ? marc[dia] = t : delete marc[dia]; } else { for (const d in fixo) if (fixo[d] === t) delete fixo[d]; t ? fixo[dia] = t : delete fixo[dia]; quer.add(dia); } f.troca(tela(), -1); },
-    rep(b) { rep = !rep; b.outerHTML = cost(); f.el.querySelector(".sm-rep").focus({ preventScroll: true }); },
-    guarda() { for (const d of dias7) if ((marc[d] || null) !== (E().marcados[d] || null)) S().marca(d, marc[d], hoje); S().planeja([...quer], hoje, rep, fixo); f.fecha(); T.aviso(quer.size || idos().length ? "Semana guardada" : "Boa folga"); o.depois?.(); }, evo() { f.fecha(); T.vai("evolucao"); } },
+    poe(b) { const t = b.dataset.t; if (dia < hoje) { t ? marc[dia] = t : delete marc[dia]; } else { for (const d in fixo) if (fixo[d] === t) delete fixo[d]; fixo[dia] = t; quer.add(dia); } volta(t ? `${maius(dia === hoje ? "hoje" : DIAS[iDia(dia)])}: ${nome(t)}` : "Semana guardada"); },
+    solta() { delete fixo[dia]; quer.add(dia); volta("O app escolhe"); }, folga() { if (dia === hoje && direto) { f.fecha(); return setTimeout(() => folga(o), 260); } delete fixo[dia]; quer.delete(dia); volta(`${maius(DIAS[iDia(dia)])}: descanso`); },
+    rep(b) { rep = !rep; b.outerHTML = cost(); f.el.querySelector(".sm-rep").focus({ preventScroll: true }); }, guarda() { grava(quer.size || idos().length ? "Semana guardada" : "Boa folga"); } },
     () => { aberta = false; if (E().visto.sem !== inicio) S().vi("sem", inicio); const p = w0.perdidos.at(-1); if (p && E().visto.perdido !== p) S().vi("perdido", p); o.fechou?.(); });
   return f; };
 

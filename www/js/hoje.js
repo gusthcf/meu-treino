@@ -11,19 +11,17 @@ const hora = ms => new Date(ms).toLocaleTimeString("pt-BR", { hour: "2-digit", m
 // Exercício que aparece no palco: o primeiro do treino, já com o substituto preferido, ou o da vez na sessão aberta
 const boneco = t => { if (corre(t)) return "Corrida"; const c = est().cur; if (c?.t === t && c.ex) return (c.ex[c.foco] || c.ex.find(x => x.sets.some(y => !y.ok)) || c.ex[0]).n; const d = treino(t).ex[0]; return d[0][R.escolhido(t, d, est())]; };
 
-let raiz, p, sel, tipo, wk, larga, dia, pedida = null, voltaVista = false;
+let raiz, p, sel, selD, tipo, wk, larga, dia, pedida = null, voltaVista = false;
 const $ = q => raiz.querySelector(q);
 const ordem = () => D.ORDEM, maius = s => s[0].toUpperCase() + s.slice(1), hojeSem = () => R.semana(est(), S.logs()).dias.find(x => x.hoje);
 const aberto = () => { const c = est().cur; return c && palcoDe(c.t) === sel ? c : null; };
 
-// Embaixo de cada miniatura: feito nesta semana mostra o dia; o resto, quando deve ser
-const DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
-const rotulos = (logs, hoje) => { const O = ordem(), r = {};
-  const w = R.semana(est(), logs, hoje); for (const t of O) { const u = w.dias.filter(y => y.feito.includes(t)).at(-1), n = u && T.dias(u.d, hoje), x = w.dias.find(y => y.t === t), q = x ? T.dias(hoje, x.d) : 9;
-    r[t] = u ? { txt: n === 0 ? "hoje" : n === 1 ? "ontem" : DIAS[T.data2(u.d).getDay()], feito: true } : { txt: q === 0 ? "hoje" : q === 1 ? "amanhã" : q < 7 ? DIAS[T.data2(x.d).getDay()] : "depois", feito: false }; }
-  return r; };
+const DIAS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
+const semana = () => R.semana(est(), S.logs(), T.hoje()), doDia = x => { const t = x.feito.find(y => y !== "L") || x.feito[0] || x.t; return t && palcoDe(t); };
+// O dia da semana em que o treino escolhido cai: hoje, se der; senão o próximo; senão o último que passou
+const achaDia = t => { const l = semana().dias.filter(x => doDia(x) === t); return (l.find(x => x.hoje) || l.find(x => !x.passou) || l.at(-1))?.d || null; };
 
-const faseTxt = f => f.tipo === "retomada" ? `Retomada, etapa ${f.etapa} de ${f.de}: ${Math.round(f.pct * 100)}% da carga` : f.tipo === "leve" ? "Semana leve: metade das séries" : `Semana ${f.semana} de 5, todas as séries`;
+const faseTxt = f => f.tipo === "retomada" ? `Retomada, etapa ${f.etapa} de ${f.de}: ${Math.round(f.pct * 100)}% da carga` : f.tipo === "leve" ? "Semana leve: menos séries" : `Semana ${f.semana} de 5, todas as séries`;
 const corrida = () => D.corrida(tipo, wk);
 
 // ---------- desenho ----------
@@ -36,27 +34,29 @@ const avisos = () => { const logs = S.logs(), c = est().cur, a = [], ab = aberto
   const h = T.hoje(), dh = logs.filter(l => l.d === h);
   if (sel === "P" && dh.some(l => l.t === "P") || dh.some(l => l.t === sel)) a.push(nota(`${nome(sel)} já ${corre(sel) ? "feita" : "feito"} hoje.`, null, "ok"));
   else { const al = R.alerta(corre(sel) ? tipo : sel, logs); if (al) a.push(nota(X(al.replace(/\. O ideal/, ". O ideal")))); else if (dh.length && sel !== "P" && hojeSem().leve) a.push(nota("Musculação feita. Agora, a corrida leve", "leve", "corre")); }
-  const fa = T.semana.faltou(); if (fa) a.push(nota(`${maius(T.semana.nomeDia(fa))} ficou sem treino. Já refiz o resto da semana.`, "semana", "calendario")); else if (T.semana.pergunta()) a.push(nota("Já treinou nesta semana?", "semana", "calendario")); else if (!c && hojeSem().t && !dh.some(l => l.t !== "L") && palcoDe(hojeSem().t) === sel) a.push(nota("Não vai dar hoje?", "folga", "calendario"));
-  if (corre(sel)) a.push(nota(tipo === "L" ? "<b>Leve:</b> curta e devagar, depois da musculação" : "<b>Principal:</b> melhora seu ritmo, num dia só dela", "duas", "info"));
+  const fa = T.semana.faltou(); if (fa) a.push(nota(`${maius(T.semana.nomeDia(fa))} ficou sem treino. Já refiz o resto da semana.`, "semana", "calendario")); else if (T.semana.pergunta()) a.push(nota("Já treinou nesta semana?", "semana", "calendario"));
   return a.slice(0, 1).join(""); };
 const meio = () => { const e = est(), logs = S.logs(), ab = aberto();
   if (corre(sel)) { const c = corrida(); return `<p class="hj-sub">${ab ? (ab.run?.acabou ? "Você terminou. Falta salvar." : "Corrida aberta às " + hora(ab.ini)) : X(c.titulo)}</p><button class="hj-meta tq num" data-faz="corrida"><span><b>${c.min}</b> min</span><span><b>${T.br(c.km)}</b> km</span><span class="hj-ver">Semana ${wk}${T.ic("vai", 18, 2.8)}</span></button>`; }
   const t = treino(sel); if (ab) { const d = T.hoje(new Date(ab.ini)); return `<p class="hj-sub">Começou ${d === T.hoje() ? "" : T.quando(d) + " "}às ${hora(ab.ini)}</p><button class="hj-meta tq num" data-faz="lista"><span><b>${feitas(ab)} de ${total(ab)}</b> séries feitas</span><span class="hj-ver">Ver${T.ic("vai", 18, 2.8)}</span></button>`; }
   const u = R.duracao(sel, e, logs); return `<p class="hj-sub">${X(t.sub)}</p><button class="hj-meta tq num" data-faz="lista" aria-label="${u.real ? u.real : u.lo + " a " + u.hi} minutos, ${plural(u.series, "série", "séries")}, ${plural(t.ex.length, "exercício", "exercícios")}. Ver a lista"><span><b>${u.real ? u.real : u.lo + " a " + u.hi}</b> min</span><span><b>${u.series}</b> ${u.series === 1 ? "série" : "séries"}</span><span class="hj-ver">Ver treino${T.ic("vai", 18, 2.8)}</span></button>`; };
-const faseLinha = () => { if (corre(sel)) return T.seg([["P", "Principal"], ["L", "Leve"]], tipo, "tipo", "Tipo de corrida"); if (aberto()) return `<button class="hj-fase tq" data-faz="encerra">Encerrar ou descartar${T.ic("vai", 18, 2.8)}</button>`; return `<button class="hj-fase tq" data-faz="fase">${X(faseTxt(R.fase(est(), S.logs())))}${T.ic("vai", 18, 2.8)}</button>`; };
+const faseLinha = () => { if (corre(sel)) return T.seg([["P", "Principal"], ["L", "Leve"]], tipo, "tipo", "Tipo de corrida"); if (aberto()) return `<button class="hj-fase tq" data-faz="encerra">Encerrar ou descartar${T.ic("vai", 18, 2.8)}</button>`; const f = R.fase(est(), S.logs()); return f.tipo === "cheia" ? "" : `<button class="hj-fase tq" data-faz="fase">${X(faseTxt(f))}${T.ic("vai", 18, 2.8)}</button>`; };
 const botao = () => { const ab = aberto(); return `${T.ic("play", 22)}<span>${ab ? (ab.run?.acabou ? "Ver o resumo" : "Continuar " + X(corre(sel) ? "corrida" : nome(sel))) : "Começar " + X(corre(sel) ? "corrida" : nome(sel))}</span>`; };
 
 // O nome do treino cabe sempre em uma linha, ou em duas se for uma ficha com nome muito longo
 const cabe = () => { const h = $(".t-nome"); if (!h) return; h.style.fontSize = ""; h.classList.remove("duas"); const max = h.clientWidth, w = h.firstElementChild.offsetWidth; if (w > max) { const f = parseFloat(getComputedStyle(h).fontSize) * max / w; if (f < 44) { h.classList.add("duas"); h.style.fontSize = "44px"; } else h.style.fontSize = Math.floor(f) + "px"; } };
-const miudos = () => { const hoje = T.hoje(), logs = S.logs(), r = rotulos(logs, hoje), c = est().cur;
-  return ordem().map(t => { const n = nome(t), ab = c && palcoDe(c.t) === t, q = ab ? "aberto" : r[t].txt; return `<button class="tq" data-faz="escolhe" data-t="${t}" aria-pressed="${t === sel}" aria-label="${X(n)}, ${ab ? "em andamento" : (r[t].feito ? "feito " : "") + q}"><span class="rolo" data-e="${t}"><span class="hj-mb" data-anim="${X(boneco(t))}"></span><b aria-hidden="true">${corre(t) ? "" : t}</b>${r[t].feito && !ab ? `<i>${T.ic("ok", 13, 4)}</i>` : ""}</span><span class="hj-dia">${q}</span></button>`; }).join(""); };
+// A semana em anilhas, de segunda a domingo: feito com visto, hoje, os próximos e as folgas
+const miudos = () => { const c = est().cur; return semana().dias.map((x, i) => { const ab = c && x.hoje, t = ab ? palcoDe(c.t) : doDia(x), ok = !ab && x.feito.length > 0, on = t && t === sel && x.d === selD, q = x.hoje ? "hoje" : DIAS[i];
+    return `<button class="hj-d tq${x.hoje ? " hj" : ""}" data-faz="escolhe" data-d="${x.d}" ${t ? `data-t="${t}" data-e="${t}" aria-pressed="${!!on}"` : ""} aria-label="${T.dataLonga(x.d)}: ${t ? X(nome(t)) + (ab ? ", em andamento" : ok ? ", feito" : "") : x.passou ? "sem treino. Marcar" : "descanso. Mudar"}"><span class="hj-an${t ? "" : " vz"}">${t ? ok ? T.ic("ok", 20, 3.4) : corre(t) ? T.ic("corre", 21) : t : ""}</span><span class="hj-dia">${q}</span></button>`; }).join(""); };
+// Embaixo do botão: mudar o treino do dia que está na tela
+const mudar = () => { const x = semana().dias.find(y => y.d === (selD || T.hoje())); if (est().cur || !x || x.passou || x.feito.length) return ""; const d = T.semana.quando(x.d); return `<button class="bt txt hj-mu" data-faz="mudaDia" data-d="${x.d}">Mudar o treino de ${d}</button>`; };
 const pinta = () => { const f = T.hist.frequencia(S.logs(), est()).semana;
-  raiz.innerHTML = `<div class="hj-fundo"></div><div class="hj-topo"><p class="hj-data"><span>${innerWidth < 384 ? T.dataLonga(dia).replace(/ de (...).*/, " de $1") : T.dataLonga(dia)}</span><button class="hj-sem tq num" data-faz="semana" aria-label="${f.feitos} de ${f.meta} na semana. Ver a semana">${f.feitos} de ${f.meta} na semana</button></p><h1 class="t-nome"><span></span></h1><div class="hj-info"><div class="hj-meio"></div><div class="hj-faixa"></div><div class="hj-aviso"></div></div></div><div class="hj-vaga" data-faz="lista"></div>
-<div class="hj-rolos" role="group" aria-label="Escolha o treino" style="--n:${ordem().length}">${miudos()}</div><div class="hj-pe"><button class="bt" data-faz="comeca"></button></div>`;
+  raiz.innerHTML = `<div class="hj-fundo"></div><div class="hj-topo"><p class="hj-data"><span>${innerWidth < 384 ? T.dataLonga(dia).replace(/ de (...).*/, " de $1") : T.dataLonga(dia)}</span><button class="hj-sem tq num" data-faz="semana" aria-label="${f.feitos} de ${f.meta} na semana. Ver a semana">${f.feitos} de ${f.meta} na semana</button></p><div class="hj-tit"><h1 class="t-nome"><span></span></h1><span class="anilha hj-pl" aria-hidden="true"></span></div><div class="hj-info"><div class="hj-meio"></div><div class="hj-faixa"></div><div class="hj-aviso"></div></div></div><div class="hj-vaga" data-faz="lista"></div>
+<div class="hj-rolos" role="group" aria-label="Sua semana">${miudos()}</div><div class="hj-pe"><button class="bt" data-faz="comeca"></button><div class="hj-mp"></div></div>`;
   textos(); };
-const textos = () => { $(".t-nome span").textContent = nome(sel); $(".hj-meio").innerHTML = meio(); $(".hj-faixa").innerHTML = faseLinha(); $(".hj-aviso").innerHTML = avisos(); $(".bt[data-faz=comeca]").innerHTML = botao(); cabe(); };
-const tudo = () => { if (!raiz || T.tela() !== "hoje") return; dia = T.hoje(); if (!treino(sel) && !corre(sel)) sel = ordem()[0]; const velho = p; pinta(); velho?.fim(); T.abas(sel); p = T.palco($(".hj-fundo"), { t: sel, anim: boneco(sel), vaga: $(".hj-vaga") }); T.anima(raiz); };
-const troca = t => { if (t === sel) return; const O = ordem(), dir = O.indexOf(t) > O.indexOf(sel) ? 1 : -1; sel = t; for (const b of raiz.querySelectorAll(".hj-rolos button")) b.setAttribute("aria-pressed", b.dataset.t === t);
+const textos = () => { $(".t-nome span").textContent = nome(sel); const an = $(".hj-pl"); an.dataset.e = sel; an.innerHTML = corre(sel) ? T.ic("corre", 28) : sel; $(".hj-mp").innerHTML = mudar(); $(".hj-meio").innerHTML = meio(); $(".hj-faixa").innerHTML = faseLinha(); $(".hj-aviso").innerHTML = avisos(); $(".bt[data-faz=comeca]").innerHTML = botao(); cabe(); };
+const tudo = () => { if (!raiz || T.tela() !== "hoje") return; dia = T.hoje(); if (!treino(sel) && !corre(sel)) { sel = ordem()[0]; selD = achaDia(sel); } const velho = p; pinta(); velho?.fim(); T.abas(sel); p = T.palco($(".hj-fundo"), { t: sel, anim: boneco(sel), vaga: $(".hj-vaga") }); T.anima(raiz); };
+const troca = (t, d = achaDia(t)) => { if (t === sel && d === selD) return; const dir = (d || "9") > (selD || "9") ? 1 : -1, igual = t === sel; sel = t; selD = d; for (const b of raiz.querySelectorAll(".hj-d[data-t]")) b.setAttribute("aria-pressed", b.dataset.d === d && b.dataset.t === t); if (igual) return textos();
   const fora = $(".hj-topo"); T.abas(t); p.troca({ t, anim: boneco(t), dir }); clearTimeout(pedida); const poe = () => { textos(); p.mede(); for (const e of [$(".t-nome"), $(".hj-info")]) T.entra(e, { y: 0, x: dir * 18, dur: 260 }); };
   if (T.calmo()) return poe(); fora.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110 }); pedida = setTimeout(poe, 110); };
 
@@ -94,15 +94,15 @@ const abreFase = () => { const e = est(), logs = S.logs(), a = R.fase(e, logs), 
 
 // Arrastar no palco: para os lados troca o treino, para cima abre a lista
 const gestos = m => { let x, y, on = false; m.addEventListener("touchstart", e => { on = e.touches.length === 1 && !e.target.closest(".hj-rolos,.hj-pe,.seg"); x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
-  m.addEventListener("touchend", e => { if (!on) return; on = false; const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y; if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.6) { const O = ordem(), i = O.indexOf(sel) + (dx < 0 ? 1 : -1); if (O[i]) troca(O[i]); } else if (dy < -56 && -dy > Math.abs(dx) * 1.4) abreLista(); }, { passive: true }); };
+  m.addEventListener("touchend", e => { if (!on) return; on = false; const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y; if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.6) { const l = semana().dias.filter(doDia), i = l.findIndex(x => x.d === selD) + (dx < 0 ? 1 : -1); if (l[i]) troca(doDia(l[i]), l[i].d); } else if (dy < -56 && -dy > Math.abs(dx) * 1.4) abreLista(); }, { passive: true }); };
 
-const inicial = () => { const c = est().cur, logs = S.logs(), sg = R.sugestao(logs, T.hoje(), est()), dh = logs.filter(l => l.d === T.hoje()); sel = c ? palcoDe(c.t) : palcoDe(sg.t); if (!ordem().includes(sel)) sel = ordem()[0]; wk = Math.min(16, Math.max(1, est().wk || 1)); tipo = c && corre(c.t) ? c.t : dh.length && hojeSem().leve ? "L" : "P"; };
+const inicial = () => { const c = est().cur, logs = S.logs(), sg = R.sugestao(logs, T.hoje(), est()), dh = logs.filter(l => l.d === T.hoje()); sel = c ? palcoDe(c.t) : palcoDe(sg.t); if (!ordem().includes(sel)) sel = ordem()[0]; selD = c ? T.hoje() : sg.d && semana().dias.some(x => x.d === sg.d) ? sg.d : achaDia(sel); wk = Math.min(16, Math.max(1, est().wk || 1)); tipo = c && corre(c.t) ? c.t : dh.length && hojeSem().leve ? "L" : "P"; };
 const refaz = () => { inicial(); tudo(); }, textosSe = () => { if (raiz && T.tela() === "hoje" && !est().cur) { textos(); p?.mede(); } };
 const visivel = () => { if (!document.hidden && dia !== T.hoje()) { inicial(); tudo(); } };
 const redimensiona = () => { if (raiz) cabe(); };
 T.telas.hoje = {
-  render(m, a = {}) { raiz = m; m.classList.add("fixa"); inicial(); if (a.t && (corre(a.t) || treino(a.t))) { sel = palcoDe(a.t); if (corre(a.t)) tipo = a.t; } p = null; tudo(); gestos(m);
-    T.liga(m, { escolhe(b) { troca(b.dataset.t); }, comeca() { if (aberto()) return abre(); corre(sel) ? vaiCorrer() : comeca(sel); }, lista: abreLista, corrida: abreCorrida, semana() { T.semana.abre({ evo: true, depois: refaz, fechou: textosSe }); }, folga() { T.semana.folga({ depois: refaz }); }, duas: T.semana.corridas, fase: abreFase, encerra, volta: pergVolta, voltaC() { const v = R.voltaCorrida(est(), S.logs()); if (v) pergC(v); }, copia() { T.copia?.(); }, leve() { tipo = "L"; troca("P"); },
+  render(m, a = {}) { raiz = m; m.classList.add("fixa"); inicial(); if (a.t && (corre(a.t) || treino(a.t))) { sel = palcoDe(a.t); if (corre(a.t)) tipo = a.t; selD = achaDia(sel); } p = null; tudo(); gestos(m);
+    T.liga(m, { escolhe(b) { b.dataset.t ? troca(b.dataset.t, b.dataset.d) : T.semana.abre({ dia: b.dataset.d, depois: refaz }); }, mudaDia(b) { T.semana.abre({ dia: b.dataset.d, depois: refaz }); }, comeca() { if (aberto()) return abre(); corre(sel) ? vaiCorrer() : comeca(sel); }, lista: abreLista, corrida: abreCorrida, semana() { T.semana.abre({ depois: refaz, fechou: textosSe }); }, fase: abreFase, encerra, volta: pergVolta, voltaC() { const v = R.voltaCorrida(est(), S.logs()); if (v) pergC(v); }, copia() { T.copia?.(); }, leve() { tipo = "L"; troca("P"); },
       tipo(b) { tipo = b.dataset.k; $(".hj-meio").innerHTML = meio(); $(".hj-aviso").innerHTML = avisos(); p.mede(); } });
     larga = S.ouve(() => { if (!T.folhaAberta()) tudo(); }); document.addEventListener("visibilitychange", visivel); addEventListener("resize", redimensiona);
     document.fonts?.ready?.then(redimensiona); if (!voltaVista && !est().cur && R.volta(est(), S.logs())) setTimeout(() => { if (raiz === m && T.tela() === "hoje" && !T.folhaAberta()) pergVolta(); }, 500); },
