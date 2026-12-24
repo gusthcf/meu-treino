@@ -82,7 +82,17 @@ const FICHA_1 = {
     [["Extensão no banco romano", "Extensão lombar na máquina", "Superman no solo"], 3, "10–15", 60, 0, 0]] },
 };
 // Ficha nova do app: acrescente no fim, com id e data novos. As antigas ficam, para o histórico saber o nome delas
-const FICHAS = [{ id: "2026-12", nome: "Ficha 1", desde: "2026-12-23", TREINOS: FICHA_1 }];
+// Revisão da Ficha 1: braço direto em dois dias, uma perna por vez no treino E e a lateral do abdômen no D
+const troca = (t, sub, q) => ({ ...FICHA_1[t], sub, ex: q(FICHA_1[t].ex) });
+const MARTELO = FICHA_1.D.ex[5], CORDA = FICHA_1.C.ex[4], dupla = (d, desc) => [d[0], d[1], d[2], desc, 2, 0];
+const FICHA_2 = { ...FICHA_1,
+  C: troca("C", "Peito, ombro, braços e abdômen", ([sup, voa, lat, fra, , roda]) => [sup, voa, lat, [...fra.slice(0, 4), 1, fra[5]], dupla(MARTELO, 60), [...roda.slice(0, 4), 0, 0]]),
+  D: troca("D", "Costas, braços e abdômen", ([pux, cav, inc, y, face]) => [pux, cav, inc, y, face, dupla(CORDA, 60),
+    [["Prancha lateral", "Pallof press", "Elevação de joelhos na paralela"], 3, ["20–30 s/lado", "8–12/lado", "10–15"], 45, 0, 0]]),
+  E: troca("E", "Glúteo, posterior e lombar", ([stiff, , pant, pel, flex, lom]) => [stiff,
+    [["Agachamento búlgaro", "Passada com halteres", "Agachamento hack"], 3, ["10–15/lado", "10–15/lado", "8–12"], 90, 0, 1], pant,
+    [["Elevação pélvica", "Leg press 45°", "Agachamento no Smith"], 3, "8–12", 90, 0, 1], flex, lom]) };
+const FICHAS = [{ id: "2026-12", nome: "Ficha 1", desde: "2026-12-23", TREINOS: FICHA_1 }, { id: "2026-12b", nome: "Ficha 2", desde: "2026-12-24", TREINOS: FICHA_2 }];
 
 // ---------- Mobilidade ----------
 const m = (n, q, x, ...subs) => ({ n, q, x, subs: subs.map(([n, q, x]) => ({ n, q, x })) });
@@ -96,7 +106,7 @@ const MOB = [TORAX, GIRO, PEITO, ANJO, NUCA, SERRATIL];
 const mob = t => !t ? MOB : [TORAX, GIRO, PEITO, ANJO, t === "A" || t === "C" ? SERRATIL : NUCA];
 
 // ---------- Ordem e corridas ----------
-// Sequência sugerida. P = corrida principal (dia só dela), L = corrida leve (extra)
+// Sequência sugerida. P = corrida principal (dia só dela), L = corrida leve, no mesmo dia da musculação
 const ORDEM = ["A", "B", "C", "P", "D", "E"];
 const CORRIDAS = { P: { id: "P", nome: "Corrida principal", dia: "Quinta", sub: "Dia só de corrida" }, L: { id: "L", nome: "Corrida leve", dia: "Segunda", sub: "Depois do treino A" } };
 // Trecho: { n: nome, k: "anda" | "leve" | "forte", s: segundos ou null (sem tempo fixo), kmh, km }
@@ -105,16 +115,18 @@ const rep = (n, ...x) => Array.from({ length: n }, () => x.map(y => ({ ...y })))
 const comeco = [["8 × (1 min de trote, 2 andando)", rep(8, leve(60), anda(120))], ["6 × (2 min de trote, 2 andando)", rep(6, leve(120), anda(120))], ["6 × (3 min de trote, 1 andando)", rep(6, leve(180), anda(60))]];
 const solto = (km, kmh, txt) => [txt, [{ n: "Trote leve", k: "leve", s: null, kmh, km }]];
 const L1 = solto(2.4, 6.5, "2,4 km leves, andando nas ladeiras"), L2 = solto(2.4, 6.8, "2,4 km leves, sem andar"), L3 = solto(1.6, 6.5, "1,6 km leves, e ande o resto");
-const LEVE = [...comeco, ["3 × (5 min de trote, 1 andando)", rep(3, leve(300), anda(60))], L1, L1, L1, L3, L2, L2, L2, L3, L2, L2, L2, L3];
+const cinco = n => [n + " × (5 min de trote, 1 andando)", rep(n, leve(300), anda(60))], dezMin = ["2 × (10 min de trote, 2 andando)", rep(2, leve(600), anda(120))];
+const LEVE = [...comeco, cinco(3), cinco(4), dezMin, L1, L3, L2, L2, L2, L3, L2, L2, L2, L3];
 const METAS_TESTE = [{ w: 8, pace: "8:15", seg: 1188, km: 2.4 }, { w: 12, pace: "7:45", seg: 1116, km: 2.4 }, { w: 16, pace: "7:15", seg: 1044, km: 2.4 }];
 // Testes, tiros e longos começam com 3 min andando
-const teste = (w, kmh) => { const { pace, seg, km } = METAS_TESTE.find(x => x.w === w); return ["Teste de 2,4 km", [anda(180), leve(600), { n: "Teste: 2,4 km no seu melhor ritmo", k: "forte", s: null, kmh, km }], { pace, seg }]; };
+const teste = (w, kmh, antes = 600) => { const { pace, seg, km } = METAS_TESTE.find(x => x.w === w); return ["Teste de 2,4 km", [anda(180), leve(antes), { n: "Teste: 2,4 km no seu melhor ritmo", k: "forte", s: null, kmh, km }], { pace, seg }]; };
 const acel = n => ["20 min leves e " + n + " × 20 s acelerando", [leve(1200), ...rep(n, forte(20, 11, "Acelere, solto"), anda(90))]];
 const tiro = (n, kmh) => [n + " × (1 min forte, 1 min leve)", [anda(180), leve(600), ...rep(n, forte(60, kmh), leve(60, 6))]];
 const longo = kmh => ["3 × 6 min fortes, com 2 min de trote", [anda(180), leve(600), ...rep(3, forte(360, kmh, "Forte e constante"), leve(120, 6))]];
-const dezMin = ["2 × (10 min de trote, 2 andando)", rep(2, leve(600), anda(120))];
 // No dia só de corrida, 3 min andando antes; a leve vem depois do treino A, já aquecido
-const PACE = [...[...comeco, dezMin].map(([t, x]) => [t, [anda(180), ...x]]), acel(4), acel(5), acel(6), teste(8, 7.3), tiro(8, 8.5), tiro(10, 8.5), tiro(12, 8.5), teste(12, 7.7), longo(7.5), tiro(12, 9), longo(7.8), teste(16, 8.3)];
+// Trote sem parar: 3, 5, 10 e 20 min. A distância de cada corrida fica no máximo uns 20% acima da maior até ali
+const vinte = ["20 min leves, sem parar", [anda(180), leve(1200)]];
+const PACE = [...[...comeco, cinco(4), dezMin].map(([t, x]) => [t, [anda(180), ...x]]), vinte, acel(6), teste(8, 7.3, 300), tiro(8, 8.5), tiro(9, 8.5), tiro(10, 8.5), teste(12, 7.7), longo(7.5), tiro(12, 9), longo(7.8), teste(16, 8.3)];
 const FASES = ["Correr sem parar", "Base", "Velocidade", "Ritmo"];
 
 // Pergunta de primeiro uso. nv = nível da pausa, que define a retomada

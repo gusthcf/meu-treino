@@ -35,9 +35,9 @@ const avisos = () => { const logs = S.logs(), c = est().cur, a = [], ab = aberto
   else { const v = R.voltaCorrida(est(), logs); if (v) a.push(nota(X(v.txt), "voltaC", "coracao")); }
   const h = T.hoje(), dh = logs.filter(l => l.d === h);
   if (sel === "P" && dh.some(l => l.t === "P") || dh.some(l => l.t === sel)) a.push(nota(`${nome(sel)} já ${corre(sel) ? "feita" : "feito"} hoje.`, null, "ok"));
-  else { const al = R.alerta(corre(sel) ? tipo : sel, logs); if (al) a.push(nota(X(al.replace(/\. O ideal/, ". O ideal")))); else if (dh.length && sel !== "P" && hojeSem().leve) a.push(nota("Musculação feita. Tem fôlego para uma corrida leve?", "leve", "corre")); }
+  else { const al = R.alerta(corre(sel) ? tipo : sel, logs); if (al) a.push(nota(X(al.replace(/\. O ideal/, ". O ideal")))); else if (dh.length && sel !== "P" && hojeSem().leve) a.push(nota("Musculação feita. Agora, a corrida leve", "leve", "corre")); }
   const fa = T.semana.faltou(); if (fa) a.push(nota(`${maius(T.semana.nomeDia(fa))} ficou sem treino. Já refiz o resto da semana.`, "semana", "calendario")); else if (T.semana.pergunta()) a.push(nota("Já treinou nesta semana?", "semana", "calendario")); else if (!c && hojeSem().t && !dh.some(l => l.t !== "L") && palcoDe(hojeSem().t) === sel) a.push(nota("Não vai dar hoje?", "folga", "calendario"));
-  if (corre(sel)) a.push(nota(tipo === "L" ? "<b>Leve:</b> um extra curto, depois da musculação" : "<b>Principal:</b> melhora seu ritmo, num dia só dela", "duas", "info"));
+  if (corre(sel)) a.push(nota(tipo === "L" ? "<b>Leve:</b> curta e devagar, depois da musculação" : "<b>Principal:</b> melhora seu ritmo, num dia só dela", "duas", "info"));
   return a.slice(0, 1).join(""); };
 const meio = () => { const e = est(), logs = S.logs(), ab = aberto();
   if (corre(sel)) { const c = corrida(); return `<p class="hj-sub">${ab ? (ab.run?.acabou ? "Você terminou. Falta salvar." : "Corrida aberta às " + hora(ab.ini)) : X(c.titulo)}</p><button class="hj-meta tq num" data-faz="corrida"><span><b>${c.min}</b> min</span><span><b>${T.br(c.km)}</b> km</span><span class="hj-ver">Semana ${wk}${T.ic("vai", 18, 2.8)}</span></button>`; }

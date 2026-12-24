@@ -13,9 +13,9 @@ const lista = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e "
 // Uma linha por dia: feito, previsto ou descanso. Com `troca`, tocar na linha muda o treino daquele dia
 const listaDias = (w, troca) => { const itens = w.dias.filter(x => x.feito.length || x.t || x.livre); return `<ol class="lista sm-l">${itens.map(x => { const dd = x.hoje ? "Hoje" : maius(DIAS[iDia(x.d)]), fe = x.feito;
       const li = (ic, tit, sub, muda) => { const m = `${ic}<span class="cresce"><b>${X(tit)}</b><span class="fraco">${sub}</span></span>`; return `<li>${troca && muda ? `<button class="li tq" data-faz="abreDia" data-d="${x.d}">${m}<span class="sm-tr">${muda}</span></button>` : `<div class="li">${m}</div>`}</li>`; };
-      if (fe.length) return li(letra(fe[0], "ok"), lista([...new Set(fe)].map(nome)), `${dd}, ${x.marcado ? "você marcou" : "feito"}${x.leve ? ". Com fôlego, corrida leve" : ""}`, x.marcado && "Mudar");
+      if (fe.length) return li(letra(fe[0], "ok"), lista([...new Set(fe)].map(nome)), `${dd}, ${x.marcado ? "você marcou" : "feito"}${x.leve ? ". Depois, corrida leve" : ""}`, x.marcado && "Mudar");
       if (!x.t) return li(`<span class="letra sm-v" aria-hidden="true">${T.ic("coracao", 22)}</span>`, "Descanso", `${dd}. Tudo já cabe nos outros dias`, "Trocar");
-      return li(letra(x.t), nome(x.t), `${dd}${x.fixo ? ", você escolheu" : ""}${x.leve ? ". Com tempo, corrida leve" : ""}`, "Trocar"); }).join("")}</ol>`; };
+      return li(letra(x.t), nome(x.t), `${dd}${x.fixo ? ", você escolheu" : ""}${x.leve ? ". Depois, corrida leve" : ""}`, "Trocar"); }).join("")}</ol>`; };
 
 let aberta = false;
 const naD = d => (/^(sáb|dom)/.test(DIAS[iDia(d)]) ? "no " : "na ") + DIAS[iDia(d)];
@@ -62,7 +62,7 @@ const nomeDia = d => T.dias(d, T.hoje()) === 1 ? "ontem" : DIAS[iDia(d)];
 
 // A diferença entre as duas corridas
 const corridas = () => { const wk = E().wk || 1, c = t => T.data.corrida(t, wk), it = (t, tit, txt) => `<section class="sm-co"><h3>${T.ic("corre", 24)}${tit}</h3><p>${txt}</p><p class="fraco num">Agora: ${X(c(t).titulo)}. ${c(t).min} min.</p></section>`;
-  T.folha(`<h2>São duas corridas diferentes</h2>${it("P", "Principal", "É a que melhora seu ritmo. Tem um dia só dela na semana, longe do treino de pernas, e fica mais forte aos poucos: trote, tiros e testes de 2,4 km.")}${it("L", "Leve", "É um extra curto e opcional, devagar, num ritmo em que dá para conversar. Vai depois de um treino sem pernas, de preferência o " + X(nome("A")) + ".")}<p class="apoio">Você pode começar qualquer uma, no dia que quiser. Se só couber uma, faça a principal: é ela que avança as 16 semanas do plano.</p><div class="fl-pe"><button class="bt sup" data-faz="fecha">Entendi</button></div>`, {}, null, { t: "P" }); };
+  T.folha(`<h2>São duas corridas diferentes</h2>${it("P", "Principal", "É a que melhora seu ritmo. Tem um dia só dela na semana, longe do treino de pernas, e fica mais forte aos poucos: trote, tiros e testes de 2,4 km.")}${it("L", "Leve", "É curta e devagar, num ritmo em que dá para conversar. Faça toda semana, depois de um treino sem pernas, de preferência o " + X(nome("A")) + ".")}<p class="apoio">As duas juntas é que dão fôlego. Se numa semana só couber uma, faça a principal: é ela que avança o plano.</p><div class="fl-pe"><button class="bt sup" data-faz="fecha">Entendi</button></div>`, {}, null, { t: "P" }); };
 
 T.semana = { abre, folga, pergunta, faltou, corridas, nome, quando, nomeDia };
 }
