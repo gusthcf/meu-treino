@@ -33,7 +33,7 @@ main[data-f=pronto]{padding-bottom:0}
 .co-rel{margin:14px 0 0 -10px;font-size:min(45vw,24dvh,176px);font-weight:800;line-height:.85;letter-spacing:-.06em;white-space:nowrap;transform-origin:30% 60%}
 .co-rel[data-n="5"]{font-size:min(36.5vw,24dvh,145px);line-height:1.03}.co-rel[data-n="7"]{font-size:min(26vw,24dvh,102px);line-height:1.46}
 .co-palco{position:relative;flex:1;min-height:0}
-.co-corre .co-vaga{position:absolute;inset:-26px -8px 14px}
+.co-corre .co-vaga{position:absolute;inset:-2px -8px 14px}
 main[data-k=pausa] .co-vaga{top:0}
 .co-lado{position:absolute;top:2px;width:48px;height:48px;border-radius:24px;background:color-mix(in srgb,var(--tinta) 13%,transparent)}.co-lado.e{left:-4px}.co-lado.d{right:-4px}
 .co-baixo{margin:0 -4px}

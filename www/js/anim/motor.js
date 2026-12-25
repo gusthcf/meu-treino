@@ -15,7 +15,7 @@ const gira = (v, k, g) => { const c = cos(g), s = sin(g), x = cruz(k, v), d = pt
 const Y = [0, 1, 0];
 
 // ── Corpo: medidas de um homem de 1,75 m ──
-const O = { coluna: 54, coxa: 43, canela: 42, braco: 31, ante: 26, punho: 7, tornozelo: 8, bola: 13, quadril: 9.5, ombro: 18.2, pescoco: 12.2 };
+const O = { coluna: 54, coxa: 43, canela: 42, braco: 30, ante: 26, punho: 8, tornozelo: 8.4, bola: 13, quadril: 10, ombro: 19, pescoco: 11.5 };
 
 // ── Esqueleto ──
 const PADRAO = { quadril: [0, 93, 0], tronco: 0, lombar: 0, toracica: 0, pescoco: 0, cabeca: 0, giro: 0, rola: 0, torce: 0, dobra: 0, escapula: [0, 0], braco: { ang: [4, 60], cot: 8 }, perna: { ang: [0, 0], joe: 0 } };
@@ -46,11 +46,11 @@ const resolve = pose => {
   const no = s => { const x = lim(s) * N, i = min(N - 1, x | 0), t = x - i, a = J.col[i], b = J.col[i + 1]; return { p: mix3(a.p, b.p, t), U: uni(mix3(a.U, b.U, t)), F: uni(mix3(a.F, b.F, t)), S: uni(mix3(a.S, b.S, t)) }; };
   J.no = no; const alto = J.col[N], om = no(.9);
   // Cabeça: segue a coluna, mais o pescoço e o queixo; "queixo" empurra a cabeça para trás sem inclinar
-  { const U = gira(alto.U, alto.S, -p.pescoco * RAD), F0 = gira(alto.F, alto.S, -p.pescoco * RAD); J.nuca = alto.p; J.cranio = soma(soma(alto.p, U, O.pescoco), F0, p.queixo || 0); J.cab = { U: gira(U, alto.S, -p.cabeca * RAD), F: gira(F0, alto.S, -p.cabeca * RAD), S: alto.S }; }
+  { let U = gira(alto.U, alto.S, -p.pescoco * RAD); const F0 = gira(alto.F, alto.S, -p.pescoco * RAD); if (p.tomba) U = gira(U, F0, p.tomba * RAD); J.nuca = alto.p; J.cranio = soma(soma(alto.p, U, O.pescoco), F0, p.queixo || 0); J.cab = { U: gira(U, alto.S, -p.cabeca * RAD), F: gira(F0, alto.S, -p.cabeca * RAD), S: alto.S }; }
   for (const [l, lado] of [["D", 1], ["E", -1]]) {
     let b = p["braco" + l] || p.braco; const q = p["perna" + l] || p.perna, z = v => [v[0], v[1], (v[2] || 0) * lado], esc = p["escapula" + l] || p.escapula;
     // Braço
-    let o = soma(soma(om.p, om.S, O.ombro * lado), om.F, -1.2), alvoDir, ang; if (p.ar && b.ang) o = soma(o, om.U, p.ar * .5);
+    let o = soma(soma(soma(om.p, om.S, O.ombro * lado), om.F, -1), om.U, -3.6), alvoDir, ang; if (p.ar && b.ang) o = soma(o, om.U, p.ar * .5);
     if (b.presa) { const m = soma(soma(soma(om.p, om.F, b.presa[0]), om.U, b.presa[1]), om.S, b.presa[2] * lado); b = { ...b, mao: [m[0], m[1], m[2] * lado] }; }
     if (b.reta) { // braço esticado: a mão corre na linha x = r.x (pendurada) ou y = r.y (à frente)
       const L = O.braco + O.ante + O.punho - (b.folga ?? .35), dz = (b.z ?? 18.5) - 18.5, R = sqrt(L * L - dz * dz), q = soma(soma(o, om.U, (b.reta.y != null ? suave(-.35, .95, pt(uni([.8, -.5, 0]), om.U)) : 0) * 6 + esc[1]), om.F, esc[0]);
@@ -71,7 +71,7 @@ const resolve = pose => {
       const Fg = v => gira(v, Y, -p.giro * RAD); if (p.giro) { toe = Fg(toe); n = Fg(n); }
       const alvo = soma(soma(z(q.pe), n, O.tornozelo), toe, q.ponta ? -O.bola : 0), r = dois(h, alvo, O.coxa, O.canela, q.joelho ? z(q.joelho) : soma(soma(B.F, B.S, .22 * lado), B.U, .4)); joe = r.m; tor = r.f; J.falta = max(J.falta, r.falta); fr = r.p;
     } else {
-      const r = direcao(B, q.ang[0], q.ang[1], lado), k = q.joe * RAD, s = soma(vezes(r.d, cos(k)), r.der, -sin(k)); joe = soma(h, r.d, O.coxa); tor = soma(joe, s, O.canela); fr = r.der;
+      const r = direcao(B, q.ang[0], q.ang[1], lado); if (q.tomba) { r.d = gira(r.d, B.F, q.tomba * RAD); r.der = gira(r.der, B.F, q.tomba * RAD); } const k = q.joe * RAD, s = soma(vezes(r.d, cos(k)), r.der, -sin(k)); joe = soma(h, r.d, O.coxa); tor = soma(joe, s, O.canela); fr = r.der;
       const f = soma(vezes(r.der, cos(k)), r.d, sin(k)), pl = (q.tornozelo || 0) * RAD; toe = soma(vezes(f, cos(pl)), s, sin(pl)); n = soma(vezes(s, -cos(pl)), f, sin(pl));
       if (q.sola != null) { const g = q.sola * RAD; toe = soma(vezes(B.F, cos(g)), Y, sin(g)); n = soma(vezes(B.F, -sin(g)), Y, cos(g)); }
     }
@@ -325,18 +325,22 @@ const EQ = {
     for (const s of [-1, 1]) { const k = pt([0, 0, s], X.C.o); const p = k > .3 ? max(front, base) + 2 : k < -.3 ? -50 : base + 1; X.disco(ponta(s * anilha), [0, 0, s], raio, 5, { prof: p, alfa: k > .3 ? alfa : 1 }); X.disco(ponta(s * (anilha + 5)), [0, 0, s], raio * .72, 4, { prof: p + s * k * .1, alfa: k > .3 ? alfa : 1 }); }
   },
   // Barra W (curva) nas mãos
-  barraW({ raio = 13 }, X) { EQ.barra({ raio, meia: 58, anilha: 46 }, X); },
+  barraW({ raio = 13 }, X) { const { J } = X, m = mix3(J.maoD, J.maoE, .5), e = J.eixoMaoD, d = J.dedosD, b = uni([-d[1], d[0], 0]), P = (z, h = 0) => [m[0] + d[0] * h, m[1] + d[1] * h, z];
+    for (const s of [-1, 1]) { const a = J["mao" + (s > 0 ? "D" : "E")], f = J["eixoMao" + (s > 0 ? "D" : "E")] || [0, 0, s], g = f[2] * s > 0 ? f : vezes(f, -1), i = soma(a, g, -5.5), o = soma(a, g, 5.5), k = [m[0], m[1], s * 41]; for (const [p, q] of [[P(0, -2.2), i], [i, o], [o, soma(k, [0, 0, -s * 6])], [soma(k, [0, 0, -s * 6]), [m[0], m[1], s * 62]]]) X.tubo(p, q, 1.35, { cor: "cubo" });
+      X.disco([m[0], m[1], s * 47], [0, 0, s], raio, 5, {}); X.disco([m[0], m[1], s * 52], [0, 0, s], raio * .72, 4, {}); X.disco([m[0], m[1], s * 43.5], [0, 0, s], 2.6, 2, { cor: "cubo" }); } },
   // Polia: roldana em [x, y, z]; o cabo segue a mão e a pilha sobe o que o cabo andou. pega: "barra", "corda", "triangulo", "alca"
-  polia({ de = [60, 200, 0], torre: tx, tz = 0, alt = 206, pega = "alca", mao, cam, longa = 0, ponto, razao = 1 }, X) {
+  polia({ de = [60, 200, 0], torre: tx, tz = 0, alt = 206, pega = "alca", mao, cam, no = 1, longa = 0, ponto, razao = 1 }, X) {
     const { J, J0 } = X, eM = j => ponto ? j[ponto] : mao ? j["mao" + mao] : mix3(j.maoD, j.maoE, .5), c = eM(J), c0 = eM(J0), c1 = eM(X.J1), dir = uni(soma(de, c, -1)), curso = (longe(c, de) - longe(c0, de)) * razao, p = X.J.profBraco, fr = max(p.D, p.E), t = tx ?? de[0] + 14;
     if (tx !== null) { const topo = torre(X, t, tz, alt, max(0, X.mola(curso, (longe(c1, de) - longe(c0, de)) * razao)), { cam }); const w = [t, alt - 1, tz]; if (de[1] > alt - 40) { X.tubo([de[0] - 2, alt, de[2]], [t, alt, tz], 2.6, { cam: (cam ?? -60) + 4 }); X.linha([[de[0], alt - 3, de[2]], w], .8, { cam: (cam ?? -60) + 5 }); } else X.linha([de, [t, de[1], tz], [t, 8, tz]], .8, { cam: (cam ?? -60) + 5 }); }
     X.disco(de, [0, 0, 1], 4.6, 2.4, { cam: 1, furo: 1 });
-    const pc = mao ? p[mao] : min(p.D, p.E) - .5; let ancora = soma(c, dir, pega === "alca" ? 6 : pega === "triangulo" ? 11 : pega === "corda" ? 13 : 7);
+    const pc = mao ? p[mao] : min(p.D, p.E) - .5, eixo = l => J["eixoMao" + l] || Y; let ancora = soma(c, dir, pega === "alca" ? 12 : pega === "triangulo" ? 14 : pega === "corda" ? 17 : 7);
     X.linha([ancora, de], .9, { prof: pc });
-    if (pega === "barra") { const s = longa || longe(J.maoD, J.maoE) / 2 + 8, q = k => soma(c, X.J.B.S, k); X.tubo(q(-s), q(s), 1.5, { prof: pc + .1 }); X.linha([q(-s * .3), ancora, q(s * .3)], .9, { prof: pc }); if (longa) for (const k of [-1, 1]) X.tubo(q(s * k), soma(q((s + 9) * k), [0, -6, 0]), 1.5, { prof: pc + .1 }); }
-    else if (pega === "corda") for (const l of ["D", "E"]) { X.linha([ancora, J["mao" + l]], 2.6, { prof: pc, cor: "estofado", mini: 1 }); X.forma(p[l] - .05, [X.C.bola(soma(J["mao" + l], uni(soma(J["mao" + l], ancora, -1)), 5), 2.6)], { cor: "estofado" }); }
-    else if (pega === "triangulo") for (const l of ["D", "E"]) { const m = J["mao" + l]; X.tubo(ancora, soma(m, dir, 3), 1.1, { prof: pc }); X.tubo(soma(m, dir, 3), soma(m, dir, -4.5), 1.6, { prof: p[l] - .05 }); }
-    else { const m = mao ? J["mao" + mao] : c, e = uni(cruz(dir, [0, 1, .01])); X.linha([ancora, soma(m, e, 6), soma(m, e, -6), ancora], 1.5, { prof: pc, cor: "equip" }); }
+    if (pega === "barra") { const s = longa || longe(J.maoD, J.maoE) / 2 + 8, q = k => soma(c, X.J.B.S, k); X.tubo(q(-s), q(s), 1.35, { prof: pc + .1 }); X.linha([q(-s * .3), ancora, q(s * .3)], .9, { prof: pc }); }
+    else if (pega === "naBarra") X.linha([soma(c, [0, 0, 5]), ancora, soma(c, [0, 0, -5])], 1.5, { cor: "equip" });
+    else if (pega === "corda") for (const l of ["D", "E"]) { // a corda entra na mão pelo lado de onde vem o cabo e sobra um nó do outro lado
+      const m = J["mao" + l], e = eixo(l), s = no, a = soma(m, e, 5.5 * s), b = soma(m, e, -6.5 * s), v = soma(mix3(ancora, a, .6), e, 2.2 * s); { const p1 = soma(ancora, uni(soma(mix3(ancora, a, .5), ancora, -1)), 4), p2 = soma(a, e, 6 * s), B3 = t => { const u = 1 - t; return [0, 1, 2].map(i => u * u * u * ancora[i] + 3 * u * u * t * p1[i] + 3 * u * t * t * p2[i] + t * t * t * a[i]); }; for (let i = 0; i < 9; i++) X.tubo(B3(i / 9), B3((i + 1) / 9), 1.2, { cor: "corda" }); } X.tubo(a, b, 1.2, { cor: "corda" }); X.tubo(soma(m, e, -6.4 * s), soma(m, e, -7.6 * s), 2.3, { cor: "estofado" }); }
+    else if (pega === "triangulo") for (const l of ["D", "E"]) { const m = J["mao" + l], e = eixo(l), a = soma(m, e, 6), b = soma(m, e, -6); X.tubo(a, b, 1.35, {}); X.tubo(a, ancora, 1, {}); X.tubo(b, ancora, 1, {}); }
+    else { const m = mao ? J["mao" + mao] : c, e = mao ? eixo(mao) : Y, h = mao ? 6 : 10.5; X.tubo(soma(m, e, h), soma(m, e, -h), 1.3, {}); X.linha([soma(m, e, h), soma(soma(m, e, h), dir, 6.5), ancora, soma(soma(m, e, -h), dir, 6.5), soma(m, e, -h)], 1.5, { prof: pc, cor: "equip" }); }
   },
   // Assento simples, com encosto e rolos para prender a coxa se pedir
   assento({ x = 0, y = 45, comp = 34, larg = 16, encosto, enc = 58, rolos, pe = 1 }, X) {
@@ -349,17 +353,18 @@ const EQ = {
     const g = ang * RAD, d = [cos(g), sin(g), 0], n = [sin(g), -cos(g), 0], a = soma([x, y, 0], n, 3.2), b = soma(a, d, comp); X.almofada(a, b, 11, 3.2, { cam: -2 }); const m = soma(mix3(a, b, .45), n, 4); if (desce) { const pe = [m[0] + 2, 3, 0]; X.tubo(m, pe, 2.8, { cam: -6 }); X.tubo([pe[0], 2.6, -20], [pe[0], 2.6, 20], 2.6, { cam: -6 }); X.tubo(pe, [x - 34, 2.6, 0], 2.6, { cam: -6 }); }
   },
   // Leg press: trilho inclinado, plataforma que acompanha os pés
-  legpress({ ang = 45, base = [30, 20], comp = 130 }, X) {
-    const { J } = X, g = ang * RAD, d = [cos(g), sin(g), 0], n = [-sin(g), cos(g), 0], c = mix3(J.peD, J.peE, .5), m = [c[0], c[1], 0]; const t0 = soma([base[0], base[1], 0], d, 0), t1 = soma(t0, d, comp);
+  legpress({ ang = 45, base = [30, 20], comp = 130, ponta }, X) {
+    const { J } = X, g = ang * RAD, d = [cos(g), sin(g), 0], n = [-sin(g), cos(g), 0], c = ponta ? soma(soma(mix3(J.pontaD, J.pontaE, .5), d, ponta[0]), n, ponta[1]) : mix3(J.peD, J.peE, .5), m = [c[0], c[1], 0]; const t0 = soma([base[0], base[1], 0], d, 0), t1 = soma(t0, d, comp);
     for (const s of [-1, 1]) X.tubo(soma(t0, [0, 0, s * 24]), soma(t1, [0, 0, s * 24]), 2.6, { cam: s < 0 ? -20 : 12 }); X.tubo([t0[0], 3, 0], [t1[0], 3, 0], 2.8, { cam: -30 }); X.tubo([t1[0], 3, 0], t1, 2.8, { cam: -30 });
     const h = soma(m, d, 3.2); X.caixa(h, [3, 24, 26], ang, { cam: -3, r: 1.6 }); for (const s of [-1, 1]) X.disco(soma(soma(h, d, 12), [0, 0, s * 30]), [0, 0, s], 16, 6, { cam: s < 0 ? -26 : 14 }); X.tubo(h, soma(h, d, 14), 3, { cam: -3 });
+    if (ponta) { const w = soma(h, t0, -1), k = w[0] * d[0] + w[1] * d[1], q = soma(t0, d, k), baixo = soma(soma(h, n, -20), d, 4), alto = soma(soma(h, n, 12), d, 4); for (const s of [-1, 1]) { const z = p => [p[0], p[1], s * 24]; X.tubo(z(soma(q, d, -6)), z(soma(q, d, 26)), 3.6, {}); X.tubo(z(q), z(baixo), 2.2, {}); X.tubo(z(soma(q, d, 24)), z(alto), 2.2, {}); } } // carrinho no trilho
   },
   // Hack: carrinho com encosto, ombreiras e pegadores; o trilho sai do próprio movimento do tronco. placaPe = { p: [x, y], ang }
   hack({ placaPe, sobra = [26, 22] }, X) {
     const { J, J0 } = X, a = J.no(.06), b = J.no(.9), dn = vezes(a.F, -1), f = 11.5, A = soma(a.p, dn, f), B = soma(b.p, dn, f), up = uni(soma(B, A, -1)), o0 = soma(J0.no(.06).p, vezes(J0.no(.06).F, -1), f + 9), T0 = soma(o0, up, -sobra[0]), T1 = soma(o0, up, 100 + sobra[1]), pf = placaPe || { p: J.peD, ang: 0 }, xf = pf.p[0] + 14;
     for (const s of [-1, 1]) X.tubo(soma(T0, [0, 0, s * 17]), soma(T1, [0, 0, s * 17]), 2.6, { prof: -46 + s }); X.tubo(soma(T1, [0, 0, -17]), soma(T1, [0, 0, 17]), 2.6, { prof: -44 }); X.tubo([T1[0] + 2, T1[1] - 4, 0], [T1[0] + 2, 3, 0], 2.6, { prof: -50 }); X.tubo([T1[0] - 6, 3, 0], [xf, 3, 0], 2.8, { prof: -51 }); X.tubo([T0[0], 3, 0], T0, 2.6, { prof: -50 });
     X.almofada(soma(A, up, -9), soma(B, up, 25), 14, 3.2, { cam: -5 }); const m = soma(mix3(A, B, .5), dn, 6); X.tubo(soma(m, up, -26), soma(m, up, 32), 3, { cam: -7 });
-    for (const [l, s] of [["D", 1], ["E", -1]]) { const o = J["ombro" + l], q = soma(o, up, 9.4), z = k => [0, 0, k * s], p = X.J.profBraco[l], v = s * pt([0, 0, 1], X.C.o) > 0 ? 1 : -1; X.forma(p + .2 * v, [X.C.bola(soma(soma(q, dn, 10), z(-4)), 3.1), X.C.bola(soma(soma(q, dn, -6), z(-4)), 3.1)], { cor: "estofado" }); X.tubo(soma(q, dn, -6), J["mao" + l], 1.5, { prof: p - .3 }); const e = soma(soma(m, up, -20), dn, 7); X.tubo(e, soma(e, z(26)), 1.8, { prof: -8 + v }); X.disco(soma(e, z(27)), z(1), 14, 6, { prof: v > 0 ? 22 : -47 }); }
+    for (const [l, s] of [["D", 1], ["E", -1]]) { const o = J["ombro" + l], q = soma(o, up, 9.4), z = k => [0, 0, k * s], p = X.J.profBraco[l], v = s * pt([0, 0, 1], X.C.o) > 0 ? 1 : -1; X.forma(p + .2 * v, [X.C.bola(soma(soma(q, dn, 10), z(-4)), 3.1), X.C.bola(soma(soma(q, dn, -6), z(-4)), 3.1)], { cor: "estofado" }); { const a = soma(q, dn, -6), m = J["mao" + l]; X.tubo(a, soma(m, uni(soma(m, a, -1)), 5.5), 1.35, {}); } const e = soma(soma(m, up, -20), dn, 7); X.tubo(e, soma(e, z(26)), 1.8, { prof: -8 + v }); X.disco(soma(e, z(27)), z(1), 14, 6, { prof: v > 0 ? 22 : -47 }); }
     const g = pf.ang * RAD, c = [pf.p[0] + 4 * cos(g) + 2.2 * sin(g), pf.p[1] - 2.2 * cos(g) + 4 * sin(g), 0]; X.caixa(c, [20, 2.2, 28], pf.ang, { prof: -40, r: 1.4 }); X.tubo([c[0] + 4, c[1] - 3, 0], [c[0] + 4, 3, 0], 2.8, { prof: -50 });
   },
   // Smith: dois trilhos na vertical e a barra no lugar dado ("ombros", "maos" ou [x, y])
@@ -367,19 +372,19 @@ const EQ = {
     const { J } = X, m = mix3(J.maoD, J.maoE, .5), c = em === "ombros" ? soma(mix3(J.ombroD, J.ombroE, .5), J.no(.9).F, dx) : m; for (const s of [-1, 1]) { X.tubo([c[0], 2, s * 62], [c[0], alt, s * 62], 2.4, { cam: s < 0 ? -30 : 0 }); X.caixa([c[0] - 4, 2, s * 62], [32, 2, 3], 0, { cam: s < 0 ? -31 : -1, r: 1 }); } X.tubo([c[0], alt, -62], [c[0], alt, 62], 2.4, { cam: -20 }); EQ.barra({ raio, em, meia: 82, anilha: 72, dx }, X);
   },
   // Paralela com encosto para elevação de joelhos (antebraços nos apoios)
-  paralela({ x = 0, y = 108, alt = 150 }, X) { for (const s of [-1, 1]) { X.caixa([x + 12, y, s * 25], [21, 2.8, 5], 0, { cor: "estofado", cam: s < 0 ? -2 : -.5 }); X.tubo([x + 30, y, s * 25], [x + 30, y + 13, s * 25], 1.8, { cam: s < 0 ? -2 : 0 }); X.tubo([x - 14, 3, s * 25], [x - 14, y, s * 25], 2.6, { cam: s < 0 ? -10 : -8 }); X.tubo([x - 14, y - 3, s * 25], [x + 26, y - 3, s * 25], 2, { cam: s < 0 ? -10 : -3 }); X.tubo([x - 22, 3, s * 25], [x + 36, 3, s * 25], 2.6, { cam: s < 0 ? -10 : -8 }); } X.caixa([x - 14, y + 20, 0], [3.2, 26, 14], 0, { cor: "estofado", cam: -5 }); X.tubo([x - 14, 3, -25], [x - 14, 3, 25], 2.6, { cam: -10 }); },
+  paralela({ x = 0, y = 108, alt = 150 }, X) { for (const s of [-1, 1]) { X.caixa([x + 12, y, s * 25], [21, 2.8, 5], 0, { cor: "estofado", cam: s < 0 ? -2 : -.5 }); X.tubo([x + 30, y, s * 25], [x + 30, y + 13, s * 25], 1.8, { cam: s < 0 ? -2 : 0 }); X.tubo([x - 14, 3, s * 25], [x - 14, y, s * 25], 2.6, { cam: s < 0 ? -10 : -8 }); X.tubo([x - 14, y - 3, s * 25], [x + 26, y - 3, s * 25], 2, { cam: s < 0 ? -10 : -3 }); X.tubo([x - 22, 3, s * 25], [x + 36, 3, s * 25], 2.6, { cam: s < 0 ? -10 : -8 }); } X.tubo([x - 14, y - 3, -25], [x - 19, y + 4, -9], 1.8, {}); X.tubo([x - 14, y - 3, 25], [x - 19, y + 4, 9], 1.8, {}); X.tubo([x - 20.5, y + 2, -9], [x - 20.5, y + 34, -9], 1.8, {}); X.tubo([x - 20.5, y + 2, 9], [x - 20.5, y + 34, 9], 1.8, {}); X.caixa([x - 16.6, y + 20, 0], [3.2, 26, 14], 0, { cor: "estofado", cam: -5 }); X.tubo([x - 14, 3, -25], [x - 14, 3, 25], 2.6, { cam: -10 }); },
   barraFixa({ x = 0, y = 215, larg = 60, postes = 1 }, X) { X.tubo([x, y, -larg], [x, y, larg], 1.7, { cam: -1 }); if (postes) for (const s of [-1, 1]) X.tubo([x, 2, s * larg], [x, y, s * larg], 2.4, { cam: s < 0 ? -30 : 10 }); },
-  roda({ raio = 9.5 }, X) { const { J } = X, c = mix3(J.maoD, J.maoE, .5), p = X.J.profBraco, g = -c[0] / raio; X.tubo(J.maoE, J.maoD, 1.5, { prof: min(p.D, p.E) - .4 }); X.disco(c, [0, 0, 1], raio, 5, { prof: min(p.D, p.E) - .3 }); X.linha([soma(c, [cos(g) * raio * .8, sin(g) * raio * .8, 3]), soma(c, [-cos(g) * raio * .8, -sin(g) * raio * .8, 3])], 1, { prof: min(p.D, p.E) - .25, cor: "equip" }); },
+  roda({ raio = 9.5 }, X) { const { J } = X, c = mix3(J.maoD, J.maoE, .5), p = X.J.profBraco, g = -c[0] / raio; X.tubo(J.maoE, J.maoD, 1.5, { prof: min(p.D, p.E) - .4 }); X.disco(c, [0, 0, 1], raio, 5, { prof: min(p.D, p.E) - .3 }); for (const s of [-1, 1]) X.disco(soma(c, [0, 0, s * 2.7]), [0, 0, 1], raio * .62, 1.2, { cor: "equip" }); },
   // Elástico de um ponto fixo (ou de uma mão) até as mãos: afina quando estica
-  elastico({ de, mao }, X) { const { J, J0 } = X; if (!de) { const L = longe(J.maoD, J.maoE), L0 = longe(J0.maoD, J0.maoE); X.linha([J.maoE, J.maoD], lim(2.4 * L0 / L, .9, 2.4), { cor: "musculo", prof: max(J.profBraco.D, J.profBraco.E) + .1 }); return; } for (const l of mao ? [mao] : ["D", "E"]) { const L = longe(J["mao" + l], de), L0 = longe(J0["mao" + l], de); X.linha([de, J["mao" + l]], lim(2.4 * L0 / L, .9, 2.4), { cor: "musculo", prof: J.profBraco[l] - .1 }); } },
-  rolo({ x = 0, y = 7.5, raio = 7.5, larg = 22, eixo = "z", comp = 45 }, X) { eixo === "z" ? X.disco([x, y, 0], [0, 0, 1], raio, larg * 2, { cor: "estofado", cam: -3 }) : X.forma(X.prof([x, y, 0], { cam: -4 }), [X.C.bola([x - comp, y, 0], raio), X.C.bola([x + comp, y, 0], raio)], { cor: "estofado", brilho: 1 }); },
+  elastico({ de, mao }, X) { const { J, J0 } = X; if (!de) { const L = longe(J.maoD, J.maoE), L0 = longe(J0.maoD, J0.maoE); X.linha([J.maoE, J.maoD], lim(2.4 * L0 / L, .9, 2.4), { cor: "musculo", prof: max(J.profBraco.D, J.profBraco.E) + .1 }); return; } for (const l of mao ? [mao] : ["D", "E"]) { const L = longe(J["mao" + l], de), L0 = longe(J0["mao" + l], de); const m = J["mao" + l], e = J["eixoMao" + l] || [0, 0, -1], w = lim(2.4 * L0 / L, .9, 2.4), f = soma(m, e, -7), g = soma(m, e, 5.5); X.linha([de, f], w, { cor: "musculo" }); X.linha([f, g], w, { cor: "musculo" }); X.linha([f, soma(f, e, -.1)], w * 1.4, { cor: "musculo" }); } },
+  rolo({ x = 0, y = 7.5, raio = 7.5, larg = 22, eixo = "z", comp = 45, cor = "estofado" }, X) { eixo === "z" ? X.disco([x, y, 0], [0, 0, 1], raio, larg * 2, { cor, cam: -3 }) : X.disco([x, y, 0], [1, 0, 0], raio, comp * 2, { cor }); },
   colchonete({ x = 0, comp = 92, larg = 32 }, X) { X.caixa([x, -1.1, 0], [comp, 1.1, larg], 0, { cor: "estofado", cam: -80, r: .9 }); },
   // Almofada solta: centro, meias medidas, inclinação
   // segue: nome de um ponto do corpo ("joelhoD", "quadril"...); c vira a distância até ele
   almofada({ c = [0, 0], h = [20, 3, 12], ang = 0, cam = -4, segue }, X) { const b = segue ? X.J[segue] : [0, 0]; X.caixa([b[0] + c[0], b[1] + c[1], c[2] || 0], h, ang, { cor: "estofado", r: 2.4, cam }); },
   degrau({ x = 0, y = 12, comp = 20, larg = 30 }, X) { X.caixa([x, y / 2, 0], [comp, y / 2, larg], 0, { cam: -40, r: 1.2 }); },
-  caixa({ c = [0, 0], h, ang = 0, cam = -4, cor = "equip", segue }, X) { const b = segue ? X.J[segue] : [0, 0]; X.caixa([b[0] + c[0], b[1] + c[1], c[2] || 0], h, ang, { cam, cor }); },
-  tubo({ a, b, r = 2, cam = -4, cor = "equip" }, X) { const p = v => typeof v === "string" ? X.J[v] : [v[0], v[1], v[2] || 0]; X.tubo(p(a), p(b), r, { cam, cor }); },
+  caixa({ c = [0, 0], h, ang = 0, cam = -4, cor = "equip", segue, r }, X) { const b = segue ? X.J[segue] : [0, 0]; X.caixa([b[0] + c[0], b[1] + c[1], c[2] || 0], h, ang, { cam, cor, r }); },
+  tubo({ a, b, r = 2, cam = -4, cor = "equip", segue }, X) { const p = v => segue ? soma(X.J[segue], [v[0], v[1], (v[2] || 0) - X.J[segue][2]]) : typeof v === "string" ? X.J[v] : [v[0], v[1], v[2] || 0]; X.tubo(p(a), p(b), r, { cam, cor }); },
   // Alavanca de máquina: sai do eixo [x, y] e termina na mão, com pegador. Serve para supino, remada, mergulho e desenvolvimento em máquina
   alavanca({ de, z = 32, pega = 7, curva, poste = 1 }, X) { for (const [l, s] of [["D", 1], ["E", -1]]) { const m = X.J["mao" + l], p = X.J.profBraco[l], a = [de[0], de[1], z * s], f = [m[0], m[1], m[2] + pega * s]; const q = curva ? [a, [m[0] + curva[0], m[1] + curva[1], f[2]], f] : [a, f]; for (let i = 1; i < q.length; i++) X.tubo(q[i - 1], q[i], 2.2, { prof: s > 0 ? p + .3 : p - .4 }); X.tubo([m[0], m[1], m[2] - pega * s], f, 1.7, { prof: p - .1 }); X.disco(a, [0, 0, 1], 5, 4, { prof: s > 0 ? p + .35 : p - .45, furo: 1 }); if (poste) X.tubo(a, [a[0] - 4, 3, a[2]], 2.4, { prof: s > 0 ? -6 : -50 }); } if (poste) X.tubo([de[0] - 4, 3, -z], [de[0] - 4, 3, z], 2.4, { prof: -45 }); },
   // Voador: braços que giram em cima dos ombros e descem até as mãos
@@ -406,14 +411,24 @@ const EQ = {
   lateral({ x = -22, y, z = 20, torre: tx = -40, alt = 150 }, X) {
     const { J, J0 } = X, oy = y ?? J0.ombroD[1] - 2; for (const [l, s] of [["D", 1], ["E", -1]]) {
       const b = uni(soma(J["cotovelo" + l], J["ombro" + l], -1)), n = uni([0, b[2] * s, -b[1] * s]), c = soma(J["cotovelo" + l], n, 9.4), eixo = [x, oy, z * s], t = [x, c[1], c[2]], p = X.J.profBraco[l], h = J["mao" + l], f = [h[0] - 1, c[1], c[2]];
-      X.disco(eixo, [1, 0, 0], 7, 5, { cam: -6 }); X.tubo(eixo, t, 3.3, { cam: -5 }); X.tubo(t, f, 1.9, { prof: p - .5 }); X.forma(p - .4, [X.C.bola([J["cotovelo" + l][0] - 5, c[1], c[2]], 5.4), X.C.bola([J["cotovelo" + l][0] + 15, c[1], c[2]], 5.4)], { cor: "estofado", brilho: 1 }); X.tubo(f, soma(h, n, -4), 1.7, { prof: p - .1 });
+      X.disco(eixo, [1, 0, 0], 7, 5, { cam: -6 }); X.tubo(eixo, t, 3.3, { cam: -5 }); X.tubo(t, f, 1.9, { prof: p - .5 }); X.forma(p - .4, [X.C.bola([J["cotovelo" + l][0] - 5, c[1], c[2]], 5.4), X.C.bola([J["cotovelo" + l][0] + 15, c[1], c[2]], 5.4)], { cor: "estofado", brilho: 1 }); const e = J["eixoMao" + l] || b, q1 = soma(h, e, 6), q2 = soma(h, e, -6), f2 = soma(q2, n, pt(soma(f, q2, -1), n)); X.tubo(f, f2, 1.9, {}); X.tubo(f2, q2, 1.35, {}); X.tubo(q1, q2, 1.35, {});
     }
     X.tubo([x, oy, -z], [x, oy, z], 3, { cam: -20 }); X.tubo([tx, oy, 0], [x, oy, 0], 3, { cam: -21 }); torre(X, tx, 0, alt, longe(J.maoD, J0.maoD) * .5, { cam: -60 });
   },
   // Pilha sozinha: sobe conforme um ponto do corpo se afasta de onde começou (razao multiplica)
   pilha({ x = -60, z = 0, alt = 150, segue = "maoD", razao = 1, cam }, X) { torre(X, x, z, alt, max(0, X.mola(longe(X.J[segue], X.J0[segue]) * razao, longe(X.J1[segue], X.J0[segue]) * razao)), { cam }); },
   // Rolo da máquina preso ao corpo: na canela (extensora), no calcanhar (flexora), nas escápulas (lombar)
-  rolinho({ em = "canela", raio = 5.4, larg = 17, eixo, cam }, X) { const { J } = X, m = mix3(J.tornozeloD, J.tornozeloE, .5), f = perp(uni(J._pD.toe), uni(soma(J.tornozeloD, J.joelhoD, -1))), k = mix3(J.joelhoD, J.joelhoE, .5), d = uni(soma(m, k, -1)), c = em === "canela" ? soma(soma(m, uni(f), raio + 3.4), d, -5) : em === "calcanhar" ? soma(soma(m, uni(f), -raio - 3.6), d, -4) : soma(J.no(.8).p, J.no(.8).F, -11 - raio); if (eixo) { const e = [eixo[0], eixo[1], 0], q = [c[0], c[1], 0]; X.tubo(soma(e, [0, 0, 19]), soma(q, [0, 0, 19]), 2.2, { cam: 5 }); X.tubo(soma(q, [0, 0, -19]), soma(q, [0, 0, 19]), 1.6, { cam: -1 }); X.disco(soma(e, [0, 0, 19]), [0, 0, 1], 6, 4, { cam: 6 }); } for (const s of [-1, 1]) X.disco([c[0], c[1], s * 9.5], [0, 0, 1], raio, larg, { cor: "estofado", cam: cam ?? (s * X.C.o[2] > 0 ? 8 : -2), furo: 0 }); },
+  rolinho({ em = "canela", raio = 5.4, larg = 17, eixo, base, cam }, X) { const { J } = X, m = mix3(J.tornozeloD, J.tornozeloE, .5), f = perp(uni(J._pD.toe), uni(soma(J.tornozeloD, J.joelhoD, -1))), k = mix3(J.joelhoD, J.joelhoE, .5), d = uni(soma(m, k, -1)), c = em === "canela" ? soma(soma(m, uni(f), raio + 5), d, -5) : em === "calcanhar" ? soma(soma(m, uni(f), -raio - 4.7), d, -4) : soma(J.no(.8).p, J.no(.8).F, -8.7 - raio); if (eixo) { const e = eixo === "joelho" ? [k[0], k[1], 0] : [eixo[0], eixo[1], 0], q = [c[0], c[1], 0]; X.tubo(soma(e, [0, 0, 23.5]), soma(q, [0, 0, 23.5]), 2.2, { cam: 5 }); X.tubo(soma(q, [0, 0, -23.5]), soma(q, [0, 0, 23.5]), 1.6, { cam: -1 }); X.disco(soma(e, [0, 0, 23.5]), [0, 0, 1], 6, 4, { cam: 6 }); if (eixo === "joelho" && base) { X.tubo(soma(e, [0, 0, 26]), [base[0], base[1], 26], 2, {}); X.tubo([base[0], base[1], 26], [base[0], base[1], 8], 2, {}); } } for (const s of [-1, 1]) X.disco([c[0], c[1], s * 9.5], [0, 0, 1], raio, larg, { cor: "estofado", cam: cam ?? (s * X.C.o[2] > 0 ? 8 : -2), furo: 0 }); },
+  // Flexora em pé: a alavanca gira na altura do joelho, por fora da perna, e empurra o rolo atrás do tornozelo
+  flexoraPe({ coluna = 44, raio = 4.6 }, X) { const { J } = X, k = J.joelhoD, t = J.tornozeloD, d = uni(soma(t, k, -1)), f = perp(uni(J._pD.toe), d), z = k[2] + 10.5, c = soma(soma(t, uni(f), -raio - 3.7), d, -5), e = [k[0], k[1], z], q = [c[0], c[1], z]; X.disco(e, [0, 0, 1], 4.6, 5, { cor: "equip" }); X.tubo(e, q, 1.9, {}); X.tubo(q, [c[0], c[1], t[2] - 7], 1.4, {}); X.disco([c[0], c[1], t[2] + .5], [0, 0, 1], raio, 15, { cor: "estofado" }); X.tubo([k[0], k[1], z + 2.5], [coluna, k[1], z + 2.5], 2.2, {}); X.tubo([coluna, k[1], z + 2.5], [coluna, k[1], 0], 2.2, {}); },
+  // Espuma enrolada na barra, no quadril
+  espuma({ r = 4.4, meia = 15 }, X) { const c = mix3(X.J.maoD, X.J.maoE, .5); X.disco(c, [0, 0, 1], r, meia * 2, { cor: "estofado" }); },
+  // Um halter só, em pé, com as duas palmas por baixo da cabeça de cima
+  halterDuplo() {},
+  // Elástico em volta dos dois punhos
+  faixaPunhos(o, X) { const { J, J0 } = X, L = longe(J.punhoD, J.punhoE), w = lim(2.4 * longe(J0.punhoD, J0.punhoE) / L, .9, 2.2); for (const l of ["D", "E"]) { const d = uni(soma(J["punho" + l], J["cotovelo" + l], -1)), c = soma(J["punho" + l], d, -2.5); X.disco(c, d, 3.5, 2.2, { cor: "musculo" }); } const p = l => soma(J["punho" + l], uni(soma(J["punho" + l], J["cotovelo" + l], -1)), -2.5), a = p("D"), b = p("E"), u = uni(soma(b, a, -1)); X.linha([soma(a, u, 3.2), soma(b, u, -3.2)], w, { cor: "musculo" }); },
+  // Toalha enrolada: tecido claro, com barra listrada e o caracol nas pontas
+  toalha({ x = 0, raio = 3.4, larg = 24 }, X) { X.disco([x, raio, 0], [0, 0, 1], raio, larg * 2, { cor: "tecido" }); for (const s of [-1, 1]) { for (const z of [larg - 4, larg - 7]) X.disco([x, raio, s * z], [0, 0, 1], raio + .06, 1.4, { cor: "tenis" }); X.disco([x + .3, raio + .2, s * larg], [0, 0, 1], raio * .62, .5, { cor: "tenis" }); X.disco([x + .3, raio + .2, s * larg], [0, 0, 1], raio * .5, .8, { cor: "tecido" }); X.disco([x + .3, raio + .2, s * larg], [0, 0, 1], raio * .2, 1.1, { cor: "tenis" }); } X.caixa([x - raio * .8, .35, 0], [raio * 1.1, .35, larg - .4], 0, { cor: "tecido", r: .3 }); },
   // Parede: x é a face onde a pessoa encosta; frente = -1 quando a parede está à frente dela
   parede({ x = -14, alt = 200, larg = 46, frente = 1 }, X) { X.caixa([x - 2 * frente, alt / 2, 0], [2, alt / 2, larg], 0, { cor: "parede", cam: -90, r: .6 }); },
   batente({ x = 0, z = 42, alt = 205 }, X) { X.caixa([x, alt / 2, z], [5, alt / 2, 4], 0, { cor: "equip", cam: 0, r: 1 }); X.caixa([x, alt / 2, z - 100], [5, alt / 2, 4], 0, { cor: "equip", cam: -40, r: 1 }); X.caixa([x, alt, z - 50], [5, 4, 54], 0, { cor: "equip", cam: -40, r: 1 }); },
@@ -454,9 +469,9 @@ const RITMO = { sobe: 1.15, cima: .3, desce: 1.8, baixo: .3 };
 const LIGA = ["barra", "barraW", "smith", "alavanca", "voador", "polia", "elastico", "roda", "paralela", "assistida", "lateral", "barraFixa"];
 const apoioDe = (d, P) => { const p = P[0], eq = (d.eq || []).map(x => x[0]), q = p.quadril, braco = p.bracoD || p.braco || {}, perna = p.pernaD || p.perna || {}; if (d.ciclo || d.isometrico || p.raiz || d.quieto) return "preso"; if (abs(p.tronco) > 70 && q[1] < 60) return "deitado";
   if (eq.includes("hack") || eq.includes("smith") || eq.includes("legpress") || eq.includes("parede") || eq.includes("batente") || eq.includes("apoioPeito") || braco.presa || !perna.pe && !(p.pernaE || {}).pe) return "preso"; return q[1] > 78 ? "pe" : q[1] > 45 && eq.some(n => n === "assento" || n === "banco" || n === "cadeira") ? "sentado" : "preso"; };
-const FORCA = { pe: 1, sentado: .5, deitado: .5, preso: .22 };
+const FORCA = { pe: 1, sentado: .1, deitado: .08, preso: .1 };
 // e = andamento da carga (0 a 1), r = quanto ele adianta em relação a 0,14 s atrás (vai de - a +), a = aceleração (-1 a 1), t = relógio que não volta
-const vive = (E, pose, { e, r, a, t }) => { const k = FORCA[E.apoio], mexe = E.troncoFixo, em = E.apoio === "pe", p = pose, s1 = sin(t * 1.13), s2 = sin(t * .71 + 1.3), s3 = sin(t * 1.93 + .4);
+const vive = (E, pose, { e, r, a, t }) => { if (E.encostado) { const s = sin(t * 1.93 + .4); pose.cabeca = (pose.cabeca || 0) + .35 * s; return pose; } const k = FORCA[E.apoio], mexe = E.troncoFixo, em = E.apoio === "pe", p = pose, s1 = sin(t * 1.13), s2 = sin(t * .71 + 1.3), s3 = sin(t * 1.93 + .4);
   if (p.quadril) { const q = p.quadril; p.quadril = em ? [q[0] + (mexe ? 5.5 * r + .9 * e : 0) + .3 * s2, q[1] - (mexe ? 1.1 * max(0, a) + .35 : 0) - .15 * s1 * s1, (q[2] || 0) + .8 * s1] : [q[0], q[1], (q[2] || 0) + .3 * s1 * k]; }
   p.tronco += (mexe && em ? -13 * r - 1.6 * e : mexe && E.apoio === "sentado" ? -7 * r - .8 * e : 0) + .45 * s2 * k; p.toracica = (p.toracica || 0) - (E.apoio === "deitado" ? 3.2 : 2.4) * e * (mexe ? 1 : 0) * (E.apoio === "preso" ? .5 : 1) - 3 * r * k;
   p.dobra = (p.dobra || 0) + .8 * s1 * k; p.torce = (p.torce || 0) + .9 * s2 * k; p.pescoco = (p.pescoco || 0) + (mexe ? 9 * r + 1.4 * e : 5 * r) * max(k, .5) + .5 * s3; p.cabeca = (p.cabeca || 0) + (1.2 * s2 + .6 * s3) * max(k, .4) - 5 * r * max(k, .5);
@@ -473,7 +488,7 @@ const prepara = nome => {
   const n = P.length - 1, seq = d.seq || (n ? [[0, "fim", r.sobe, r.cima], ["fim", 0, r.desce, r.baixo]] : [[0, 0, 4, 0]]);
   const E = { ...d, nome, P, v, seq, total: d.ciclo || seq.reduce((s, x) => s + x[2] + x[3], 0) };
   const C = n > 1 ? nos(P, !!d.ciclo) : P; // pontos de controle da curva
-  E.apoio = apoioDe(d, P); E.troncoFixo = P.every(p => p.tronco === undefined || abs(p.tronco - P[0].tronco) < 9) && !P.some(p => p.quadril && P[0].quadril && abs(p.quadril[1] - P[0].quadril[1]) > 4);
+  E.apoio = apoioDe(d, P); E.encostado = E.apoio === "deitado" || (d.eq || []).some(([n, o = {}]) => n === "assento" && o.encosto != null || n === "banco" && o.encosto > 20); E.troncoFixo = P.every(p => p.tronco === undefined || abs(p.tronco - P[0].tronco) < 9) && !P.some(p => p.quadril && P[0].quadril && abs(p.quadril[1] - P[0].quadril[1]) > 4);
   E.livreMaos = E.apoio !== "preso" && !(d.eq || []).some(([n]) => LIGA.includes(n)) && !P.some(p => p.bracoD || p.bracoE); // halteres: um braço chega um instante depois do outro, nunca iguais
   E.poseEm = d.ciclo ? u => redonda(C, u) : u => curva(P, C, u); // u: 0 = primeira pose, 1 = última
   // O que chega um pouco depois: a cabeça atrás do tronco; o antebraço atrás do braço quando a mão está livre; o pé atrás da canela
@@ -494,10 +509,10 @@ const prepara = nome => {
   const caixa = so => { const c = [1e9, 1e9, -1e9, -1e9]; for (let i = 0; i <= 8; i++) { const J = resolve(d.seq || d.ciclo ? E.noTempo(E.total * i / 9).pose : E.poseEm(i / 8)), C = new Cena(v), tudo = []; const b0 = C.bola, o0 = C.ovo; let raio; C.bola = (p, r) => { const b = b0.call(C, p, r); tudo.push([b.x, b.y, r || 0, r || 0]); return b; }; C.ovo = (p, e) => { const b = o0.call(C, p, e); tudo.push([b.x, b.y, sqrt(b.a), sqrt(b.c)]); return b; };
       corpo(C, J, E); if (!so) for (const [n, o] of E.eq || []) EQ[n](o || {}, ferramentas(C, J, E.J0, i / 8)); const nulo = new Proxy(function () {}, { get: (_, k) => k === Symbol.toPrimitive ? () => 1 : nulo, set: () => true, apply: () => nulo }), vazio = new Proxy({}, { get: () => ["#000", "#000", "#000", "#000"] }); if (!so) for (const it of C.itens) it.f(nulo, { c: vazio, mini: 0, vao: 0, ativos: {}, forca: 0, algum: () => 0 });
       for (const [x, y, rx, ry] of tudo) { if (x !== x) continue; c[0] = min(c[0], x - rx); c[1] = min(c[1], y - ry); c[2] = max(c[2], x + rx); c[3] = max(c[3], y + ry); } } return c; };
-  E.caixa = d.quadro || caixa(false); E.caixaMini = d.quadroMini || (() => {
+  const umaVez = (k, f) => { let v; Object.defineProperty(E, k, { get: () => v ??= f(), enumerable: true, configurable: true }); }; umaVez("caixa", () => d.quadro || caixa(false)); umaVez("caixaMini", () => d.quadroMini || (() => {
     const t = caixa(true), L = t[2] - t[0], H = t[3] - t[1]; if (max(L, H) / min(L, H) < 1.25) return t; const c = [1e9, 1e9, -1e9, -1e9], A = E.J0, B = resolve(E.poseEm(1)), C = new Cena(v), perna = ["quadriceps", "posterior", "adutor", "panturrilha", "gluteo"].some(m => (d.musculos || {})[m]);
     const pega = (k, r) => { for (const J of [A, B]) { const b = C.bola(J[k], 0); c[0] = min(c[0], b.x - r); c[1] = min(c[1], b.y - r); c[2] = max(c[2], b.x + r); c[3] = max(c[3], b.y + r); } }; pega("cranio", 14); pega("quadril", 14);
-    for (const k of ["cotovelo", "mao", "joelho", "tornozelo"]) for (const l of ["D", "E"]) if (longe(A[k + l], B[k + l]) > 6 || (perna && /joe|tor/.test(k)) || k === "mao") pega(k + l, k === "tornozelo" ? 19 : 10); return [max(c[0], t[0]), max(c[1], t[1]), min(c[2], t[2]), min(c[3], t[3])]; })(); return PRONTO[nome] = E;
+    for (const k of ["cotovelo", "mao", "joelho", "tornozelo"]) for (const l of ["D", "E"]) if (longe(A[k + l], B[k + l]) > 6 || (perna && /joe|tor/.test(k)) || k === "mao") pega(k + l, k === "tornozelo" ? 19 : 10); return [max(c[0], t[0]), max(c[1], t[1]), min(c[2], t[2]), min(c[3], t[3])]; })()); return PRONTO[nome] = E;
 };
 
 const quadro = (ctx, E, est, pose, u, w, h, mini, q) => { // desenha uma pose no retângulo (0, 0, w, h)
@@ -547,7 +562,5 @@ const monta = (el, nome, { mini = false, parado = false, cor, velocidade = 1, pa
 };
 // Enquanto uma folha sobe, os bonecos de trás esperam: o aparelho cuida só da subida
 const segura = ms => { quieto = performance.now() + ms; };
-// Calcula as medidas de cada exercício aos poucos, com o app parado, para as listas abrirem prontas
-let adianta = null; const adiantar = () => { adianta ??= Object.keys(EX); const n = adianta.shift(); if (!n) return; if (!document.hidden && performance.now() > quieto) try { prepara(n); } catch {} else adianta.push(n); setTimeout(adiantar, 70); }; setTimeout(adiantar, 1800);
-T.anim = { monta, segura, tem: n => n in EX, proporcao: n => { const E = prepara(n); return E ? (E.caixa[2] - E.caixa[0] + 12) / (E.caixa[3] - E.caixa[1] + 12) : 1; }, define: o => { for (const n in o) { EX[n] = o[n]; } for (const n in PRONTO) delete PRONTO[n]; }, nomes: () => Object.keys(EX), musculos: NOMES, equipamentos: Object.keys(EQ), vistas: VISTAS, _: { resolve, prepara, O, EQ, quadro, paleta } };
+T.anim = { monta, segura, tem: n => n in EX, proporcao: n => { const E = prepara(n); return E ? (E.caixa[2] - E.caixa[0] + 12) / (E.caixa[3] - E.caixa[1] + 12) : 1; }, define: o => { for (const n in o) { EX[n] = o[n]; } for (const n in PRONTO) delete PRONTO[n]; }, nomes: () => Object.keys(EX), def: n => EX[n], musculos: NOMES, equipamentos: Object.keys(EQ), vistas: VISTAS, _: { dois, soma, uni, perp, cruz, pt, mix3, resolve, prepara, O, EQ, quadro, paleta } };
 }

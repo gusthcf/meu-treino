@@ -7,9 +7,9 @@ main.tela-resumo{padding-bottom:0}
 .re-sobre{font-size:19px;font-weight:600;margin-bottom:6px}
 .re-num b{display:block;font-size:min(40vw,17.5dvh,156px);line-height:.8;letter-spacing:-.06em;margin:4px 0 8px -.04em;font-variant-numeric:tabular-nums}
 /* O boneco sobe ao lado do título, como no palco */
-.re-vaga{flex:1;min-height:200px;margin:-66px -10px 10px 96px}.re-novo .re-vaga{min-height:min(200px,27dvh)}.re-hero:has(.re-num) .re-vaga{margin-top:-62px;margin-left:176px;min-height:min(170px,21dvh)}
+.re-vaga{flex:1;min-height:200px;margin:-52px -10px 10px 96px}.re-novo .re-vaga{min-height:min(200px,27dvh)}.re-hero:has(.re-num) .re-vaga{margin-top:-62px;margin-left:176px;min-height:min(170px,21dvh)}
 .re-parte.re-novo .re-vaga{min-height:min(170px,20dvh);margin-top:-6px;margin-left:120px}
-main:not(.re-novo) .re-vaga{height:220px;flex:none;margin-top:-20px;margin-left:80px}
+main:not(.re-novo) .re-vaga{height:208px;flex:none;margin-top:0;margin-left:80px}
 .re-hero>.t-fim{z-index:2;pointer-events:none}
 .re-marco{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:18px;font-weight:700}
 .re-rec{margin:0 -4px 14px}.re-rec small{font-size:17px;font-weight:700;letter-spacing:0;margin-left:4px}

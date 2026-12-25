@@ -1,8 +1,8 @@
 @font-face{font-family:Archivo;src:url(../fontes/archivo.woff2) format("woff2");font-weight:400 850;font-stretch:80% 112%;font-display:swap}
 /* Cor: tudo é neutro. A cor de cada treino (data-e) vive só na anilha, --cor, com a letra em --cor-t, e nos pesos que o boneco levanta */
-:root{--fundo:#ecefee;--sup:#ffffff;--ctl:#dce1e0;--tinta:#1b1f1f;--sobre:#ffffff;--fraca:#515a58;--mini:#e2e7e6;--rec:#00796b;--tinta-rec:#ffffff;--texto-rec:#00695c;--perigo:#b3202c;--musc:#e85a0c;--luz:#ffffff;--meio:#ffffff;--sombra:#d5dbda;--anim-musculo:#e85a0c}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--fundo:#1b1f1f;--sup:#272c2c;--ctl:#394040;--tinta:#f2f4f2;--sobre:#1b1f1f;--fraca:#b4bcba;--mini:#323939;--rec:#62d9c7;--tinta-rec:#06231f;--texto-rec:#62d9c7;--perigo:#ff8e8e;--musc:#ff7a2b;--luz:#343b3b;--meio:#272c2c;--sombra:#1b1f1f;--anim-musculo:#ff7a2b}}
-:root[data-theme=dark],.noite{--fundo:#1b1f1f;--sup:#272c2c;--ctl:#394040;--tinta:#f2f4f2;--sobre:#1b1f1f;--fraca:#b4bcba;--mini:#323939;--rec:#62d9c7;--tinta-rec:#06231f;--texto-rec:#62d9c7;--perigo:#ff8e8e;--musc:#ff7a2b;--luz:#343b3b;--meio:#272c2c;--sombra:#1b1f1f;--anim-musculo:#ff7a2b}
+:root{--fundo:#ecefee;--sup:#ffffff;--ctl:#dce1e0;--tinta:#1b1f1f;--sobre:#ffffff;--fraca:#515a58;--mini:#e2e7e6;--rec:#00796b;--tinta-rec:#ffffff;--texto-rec:#00695c;--perigo:#b3202c;--musc:#e85a0c;--luz:#ffffff;--meio:#ffffff;--sombra:#d5dbda;--anim-musculo:#d2231a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--fundo:#1b1f1f;--sup:#272c2c;--ctl:#394040;--tinta:#f2f4f2;--sobre:#1b1f1f;--fraca:#b4bcba;--mini:#323939;--rec:#62d9c7;--tinta-rec:#06231f;--texto-rec:#62d9c7;--perigo:#ff8e8e;--musc:#ff7a2b;--luz:#343b3b;--meio:#272c2c;--sombra:#1b1f1f;--anim-musculo:#d2231a}}
+:root[data-theme=dark],.noite{--fundo:#1b1f1f;--sup:#272c2c;--ctl:#394040;--tinta:#f2f4f2;--sobre:#1b1f1f;--fraca:#b4bcba;--mini:#323939;--rec:#62d9c7;--tinta-rec:#06231f;--texto-rec:#62d9c7;--perigo:#ff8e8e;--musc:#ff7a2b;--luz:#343b3b;--meio:#272c2c;--sombra:#1b1f1f;--anim-musculo:#d2231a}
 [data-e=A]{--cor:#c23a33;--cor-t:#ffffff;--anim-disco:#c23a33}
 [data-e=B]{--cor:#2467b3;--cor-t:#ffffff;--anim-disco:#2467b3}
 [data-e=C]{--cor:#2f7d3a;--cor-t:#ffffff;--anim-disco:#2f7d3a}
