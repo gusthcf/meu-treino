@@ -31,10 +31,9 @@ T.anim.define({
     { quadril: [-7, 80, 0], tronco: 17, pescoco: -11, braco: { ang: [24, 122], cot: 84, dobra: [1, .2, -.1] } },
     { quadril: [0, 90.2, 0], tronco: 0, toracica: -4, pescoco: -5, perna: { sola: 0 }, braco: { ang: [100, 76], cot: 88, dobra: [.1, 1, -.1] } },
     { quadril: [2.5, 95.4, 0], tronco: -2, toracica: -6, pescoco: -7, perna: { sola: -22 }, braco: { ang: [146, 80], cot: 26, dobra: [.1, 1, -.4] } }] },
-"Em pé": { vista: { giro: 62, alto: 8 }, solta: 1, ciclo: 9.6, // peso numa perna só, a outra relaxada, uma mão na cintura; nada igual dos dois lados
-  poses: Array.from({ length: 16 }, (_, k) => { const f = 2 * PI * k / 16, ar = (1 - cos(3 * f)) / 2, v = sin(f), w = sin(f - .9), y = sin(2 * f + .6);
-    return { quadril: [-1 + .6 * w, 91.3 - .25 * ar, 3.4 + 1.5 * v], tronco: -1.5 - 1.2 * ar + .5 * w, bacia: [-5 + 2 * w, 4.6 + 1.6 * v], dobra: -4.4 - 1.8 * v, torce: 5 + 2.6 * w, toracica: -3 * ar, pescoco: 2 - 1.4 * ar - .8 * w, cabeca: -1 + 2.4 * w + 1.2 * y, giro: 0, ar: ar * 2, escapula: [0, -1.6 + 1.1 * ar],
-      pernaD: { pe: [-3, 0, 9], abre: 12, joelho: [1, .2, .15] }, pernaE: { pe: [9, 0, 15], abre: 26, joelho: [1, .2, .55 + .06 * w] },
-      bracoD: { ang: [13 + 1.6 * w, 62], cot: 17 + 2.5 * w, dobra: [1, 0, -.35] }, bracoE: { ang: [16 + 1.4 * v, 68], cot: 24 + 2.5 * v, dobra: [1, 0, -.3] } }; }) },
+"Em pé": { vista: { giro: 62, alto: 7 }, solta: 1, ciclo: 9.6, // reto e igual dos dois lados; só respira e olha de leve para os lados
+  poses: Array.from({ length: 16 }, (_, k) => { const f = 2 * PI * k / 16, ar = (1 - cos(3 * f)) / 2, v = sin(f);
+    return { quadril: [0, 92.95 - .1 * ar, .3 * v], tronco: .5 - .5 * ar, toracica: -1.5 - 2 * ar, pescoco: 1 + 1.2 * ar, torce: .8 * v, ar: ar * 2, escapula: [0, -2.4 + 1.1 * ar],
+      perna: { pe: [0, 0, 11.5], abre: 10, joelho: [1, .2, .12] }, braco: { ang: [7 + .7 * ar, 84], cot: 13 + 1.2 * ar, dobra: [1, 0, -.15] } }; }) },
 });
 }
