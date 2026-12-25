@@ -41,6 +41,9 @@ T.anim.define({
 "Crucifixo com halteres": {
   vista: { giro: 50, alto: 11 }, musculos: { peito: 1, "ombro frente": .5 }, eq: [["banco", { x: 6, y: 45, comp: 84, assento: 26 }], ["halteres", { eixo: [1, 0, 0] }]],
   poses: [{ quadril: [0, 56, 0], tronco: -90, lombar: 6, toracica: -6, pescoco: 4, escapula: [-3, -1], perna: { pe: [40, 0, 21], joelho: [.2, 1, .3] }, braco: { ang: [90, 90], cot: 24 } }, { braco: { ang: [168, 90], cot: 24 } }] },
+"Desenvolvimento sentado com halteres": {
+  vista: { giro: 48, alto: 9 }, musculos: { ombro: 1, "ombro frente": .9, triceps: .5, trapezio: .3 }, eq: [["assento", { x: 8, y: 47, comp: 34, encosto: 84, enc: 62 }], ["halteres", { eixo: [0, 0, 1] }]],
+  poses: [{ quadril: [0, 57, 0], tronco: -7, pescoco: 3, perna: { pe: [44, 0, 18], joelho: [1, .6, .3] }, braco: { mao: [-1, 121, 33], cotovelo: [.35, -1, .25] } }, { braco: { mao: [-4, 164, 20], cotovelo: [.3, -.5, 1] } }] },
 "Elevação lateral na polia": {
   soLado: "D", quadroMini: [-82, -174, 48, -44], vista: { giro: 76, alto: 7 }, musculos: { ombro: 1, trapezio: .3 }, eq: [["polia", { de: [16, 16, -58], torre: 16, tz: -72, alt: 150, mao: "D" }]],
   poses: [{ quadril: [0, 92, 0], tronco: 2, perna: { pe: [0, 0, 13], abre: 14 }, bracoE: { ang: [9, 70], cot: 16, dobra: [1, 0, -.3] }, bracoD: { ang: [19, 26], cot: 14, dobra: [.4, 0, -1] } }, { bracoD: { ang: [84, 80], cot: 14, dobra: [1, 0, -.2] } }] },

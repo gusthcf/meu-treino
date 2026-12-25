@@ -15,7 +15,7 @@ const registra = () => { const m = E()?.visto?.meus || {}; for (const n in m) if
 // ---- contas da ficha
 const doses = (nomes, faixa, antes = {}) => { const l = nomes.map(n => { const x = R().ex(n); if (x.tempo) return antes[n] && /s/.test(antes[n]) ? antes[n] : /s/.test(faixa) ? faixa : "30–45 s" + (x.lado ? "/lado" : ""); const f = /s/.test(faixa) ? "10–15" : faixa.replace(/\/.*/, ""); return f + (x.lado ? "/lado" : ""); }); return l.every(y => y === l[0]) ? l[0] : l; };
 const antesDe = d => Object.fromEntries(d[0].map((n, v) => [n, String(valor(d[2], v))]));
-const conhecida = n => { for (const f of [...T.data.FICHAS].reverse()) for (const t in f.TREINOS) for (const d of f.TREINOS[t].ex) if (d[0].includes(n)) return { d, v: d[0].indexOf(n) }; return null; };
+const conhecida = n => { for (const f of [T.data.padrao(), ...[...T.data.FICHAS].reverse()]) for (const t in f.TREINOS) for (const d of f.TREINOS[t].ex) if (d[0].includes(n)) return { d, v: d[0].indexOf(n) }; return null; };
 const troca3 = (n, fora) => { const c = conhecida(n), x = R().ex(n), l = c ? c.d[0].filter(y => y !== n) : []; for (const y in T.data.EX) { const z = T.data.EX[y]; if (z.grupo === x.grupo && !!z.comp === !!x.comp && y !== n && !z.meu) l.push(y); } return [...new Set(l)].filter(y => !fora.includes(y)).slice(0, 2); };
 const novoEx = (n, fora) => { const c = conhecida(n), x = R().ex(n), nomes = [n, ...troca3(n, fora)], faixa = c ? String(valor(c.d[2], c.v)) : x.tempo ? "30–45 s" : x.comp ? "8–12" : "10–15"; return [nomes, 3, doses(nomes, faixa), x.comp ? 105 : 75, 0, x.comp ? 1 : 0]; };
 // Dupla sem par vira exercício sozinho

@@ -32,6 +32,21 @@ T.anim.define({
   vista: "lado", quadroMini: [-64, -138, 96, 3], ritmo: { cima: 1 }, musculos: { quadriceps: 1 },
   eq: [["assento", { x: 13.5, y: 52, comp: 39, encosto: 78 }], ["rolinho", { em: "canela", eixo: "joelho", base: [20, 45] }], ["pilha", { x: -52, alt: 130, segue: "tornozeloD", razao: .45 }], ["tubo", { a: [5, 55, 24], b: [23, 55, 24], r: 1.7, cam: 2 }], ["tubo", { a: [14, 55, 24], b: [14, 47, 15], r: 1.7, cam: 1 }]],
   poses: [{ quadril: [0, 63, 0], tronco: -12, pescoco: 8, perna: { ang: [88, 5], joe: 98, tornozelo: 5 }, braco: { mao: [14, 55, 24], cotovelo: [-1, -.2, .3] } }, { perna: { joe: 5 } }] },
+"Cadeira abdutora": {
+  vista: { giro: 44, alto: 17 }, ritmo: { cima: 1 }, musculos: { "gluteo medio": 1, gluteo: .4 }, eq: [["assento", { x: 8, y: 47, comp: 34, encosto: 88, enc: 60 }], ["abdutora", {}], ["pilha", { x: -52, alt: 130, segue: "joelhoD", razao: .8 }], ["tubo", { a: [2, 52, 25], b: [20, 52, 25], r: 1.7, cam: 2 }], ["tubo", { a: [2, 52, -25], b: [20, 52, -25], r: 1.7, cam: -9 }], ["tubo", { a: [11, 52, 25], b: [11, 43, 14], r: 1.7, cam: 1 }], ["tubo", { a: [11, 52, -25], b: [11, 43, -14], r: 1.7, cam: -10 }]],
+  poses: [{ quadril: [0, 57, 0], tronco: -8, pescoco: 4, perna: { ang: [84, 4], joe: 84 }, braco: { mao: [11, 52, 25], cotovelo: [-1, -.2, .4] } }, { perna: { ang: [84, 40], joe: 84 } }] },
+"Abdução na polia": {
+  soLado: "D", vista: { giro: -48, alto: 8 }, ritmo: { cima: .6 }, musculos: { "gluteo medio": 1, gluteo: .4 }, eq: [["polia", { de: [10, 14, -62], torre: 10, tz: -74, alt: 160, ponto: "tornozeloD", pega: "tornozelo" }], ["tubo", { a: [10, 112, -70], b: [10, 112, -52], r: 1.5 }]],
+  poses: [{ quadril: [0, 92, -2], tronco: 1, dobra: 0, pernaE: { pe: [0, 0, -9], abre: 8 }, pernaD: { ang: [9, 42], joe: 6 }, bracoE: { mao: [10, 112, 57], cotovelo: [-.5, -1, -.3] }, bracoD: { ang: [14, 84], cot: 16, dobra: [1, 0, -.2] } }, { quadril: [0, 92, -4], bacia: [0, -5], pernaD: { ang: [35, 88], joe: 5 }, bracoD: { ang: [32, 84], cot: 18 } }] },
+"Abdução deitada de lado": {
+  soLado: "D", vista: { giro: -52, alto: 26 }, ritmo: { cima: .6 }, musculos: { "gluteo medio": 1, gluteo: .4 }, eq: [["colchonete", { x: 6, comp: 40, larg: 96 }]],
+  poses: [{ quadril: [0, 17, 0], rola: -88, tomba: -12, tronco: 0, pernaD: { ang: [4, 60], joe: 3 }, pernaE: { ang: [26, -11], joe: 34 }, bracoE: { mao: [20, 5, 96], plana: [.35, 0, 1], cotovelo: [1, 0, 0] }, bracoD: { mao: [30, 4, -34], plana: [.5, 0, -1], cotovelo: [.4, 1, .3] } }, { pernaD: { ang: [38, 90], joe: 3 } }] },
+"Ponte de glúteo no solo": {
+  vista: { giro: -27, alto: 14 }, ritmo: { cima: 1 }, musculos: { gluteo: 1, posterior: .5 }, eq: [["colchonete", { x: -8, comp: 88 }]],
+  poses: [{ quadril: [0, 12.6, 0], tronco: -86, pescoco: 0, perna: { pe: [42, 0, 13], joelho: [.1, 1, .2] }, braco: { mao: [2, 3.4, 30], plana: [1, 0, 0], cotovelo: [-.3, .2, 1] } }, { quadril: [-4, 32, 0], tronco: -112, pescoco: 24 }] },
+"Agachamento sem peso": {
+  vista: { giro: 36, alto: 8 }, musculos: { quadriceps: 1, gluteo: .8 }, eq: [],
+  poses: [{ quadril: [-25, 52, 0], tronco: 36, pescoco: -16, perna: { pe: [0, 0, 15], joelho: [1, .3, .4], abre: 16 }, braco: { ang: [84, 6], cot: 6 } }, { quadril: [0, 92.4, 0], tronco: 2, pescoco: 0, braco: { ang: [16, 30], cot: 14 } }] },
 "Agachamento búlgaro": {
   vista: { giro: 22, alto: 8 }, musculos: { quadriceps: 1, gluteo: .8 },
   eq: [["halteres", { eixo: [1, 0, 0] }], ["caixa", { c: [-83, 40, 0], h: [15, 4, 34], cor: "estofado", cam: -30 }], ["tubo", { a: [-83, 32, 24], b: [-83, 3, 24], r: 2.4, cam: -32 }], ["tubo", { a: [-83, 32, -24], b: [-83, 3, -24], r: 2.4, cam: -34 }], ["tubo", { a: [-97, 3, 24], b: [-69, 3, 24], r: 2.4, cam: -32 }], ["tubo", { a: [-97, 3, -24], b: [-69, 3, -24], r: 2.4, cam: -34 }]],

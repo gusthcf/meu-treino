@@ -46,12 +46,12 @@ const ETAPA = 5; // treinos de força em cada etapa do plano
 const RET = [[], [["alta", .9, 3]], [["media", .8, 4], ["alta", .9, 3]], [["minima", .7, 4], ["media", .8, 4], ["alta", .9, 3]]];
 const ORDEM_PADRAO = ["A", "B", "C", "P", "D", "E"];
 // A semana é consultada várias vezes por tela: guarda a última conta enquanto nada mudar
-let ultSem = []; const mSemana = (e, logs, hoje, fn) => { if (!Object.isFrozen(logs)) return fn(); const k = hoje + e.upd + "|" + (e.ficha?.id || "") + e.meta + JSON.stringify([e.semana, e.habito, e.fora, e.troca, e.marcados]), x = ultSem.find(y => y.k === k && y.logs === logs); if (x) return x.v; const v = fn(); ultSem = [{ k, logs, v }, ...ultSem].slice(0, 4); return v; };
+let ultSem = []; const mSemana = (e, logs, hoje, fn) => { if (!Object.isFrozen(logs)) return fn(); const k = hoje + e.upd + "|" + (e.ficha?.id || "") + e.meta + e.sexo + e.corre + JSON.stringify([e.semana, e.habito, e.fora, e.troca, e.marcados]), x = ultSem.find(y => y.k === k && y.logs === logs); if (x) return x.v; const v = fn(); ultSem = [{ k, logs, v }, ...ultSem].slice(0, 4); return v; };
 const antesDoTeste = wk => { const t = T.data.METAS_TESTE.find(m => m.w >= wk && m.w < wk + 3); return t ? Math.max(1, t.w - 3) : wk; };
 const nivel = dias => dias <= 10 ? 0 : dias <= 21 ? 1 : dias <= 90 ? 2 : 3;
 const SERIES = { minima: n => Math.min(n, 2), media: n => n > 2 ? n - 1 : n, alta: n => Math.min(n, 3), cheia: n => n, leve: n => Math.ceil(n / 2) };
 const CORPO = 70; // peso usado na barra assistida enquanto a pessoa não anota o dela
-const PERNAS = ["Quadríceps", "Posterior de coxa", "Glúteo"];
+const PERNAS = ["Quadríceps", "Posterior de coxa", "Glúteo", "Glúteo médio"];
 const nomeDe = t => ehCorrida(t) ? "a corrida " + (t === "P" ? "principal" : "leve") : "o treino " + t;
 // A cada vez que bate o topo sem carga, um jeito mais difícil
 const valorDe = (l, vez) => l ? l[Math.min(l.length, Math.max(1, vez)) - 1] : "Desça mais devagar, em 3 segundos";
@@ -74,7 +74,9 @@ const R = T.regras = {
   nome(n) { for (let i = 0; i < 9 && T.data.EX_ANTIGO[n]; i++) n = T.data.EX_ANTIGO[n]; return n; },
   ex: n => T.data.EX[R.nome(n)] || { grupo: null, outros: [], tipo: "maquina", passo: 2.5 },
   inverso: n => R.ex(n).tipo === "contrapeso",
-  fichaAtual: e => e?.ficha || T.data.FICHAS[T.data.FICHAS.length - 1],
+  fichaAtual: e => e?.ficha || T.data.padrao(e),
+  // A corrida faz parte do plano? Para o homem, sim, até ele tirar; para a mulher, só se ela pedir
+  corre: e => e?.corre ?? e?.sexo !== "m",
   escolhido(t, def, e) { const i = def[0].indexOf(e?.troca?.[t + "|" + def[0][0]]); return Math.max(0, i); },
   // Hora em que a sessão acabou. Treino esquecido aberto: vale a hora da última série (ult), não a de quando a pessoa lembrou de encerrar
   fimDe: (s, agora = Date.now()) => s.fim || (s.ult && agora - s.ult > 36e5 ? s.ult : agora),
@@ -94,7 +96,8 @@ const R = T.regras = {
     return red(inv ? Math.min(c, (abaixo ? Math.ceil(k - 1e-9) : Math.round(k)) * p) : (abaixo ? Math.floor(k + 1e-9) : Math.max(1, Math.round(k))) * p); },
 
   // ---- em que ponto do plano está
-  fase(e, logs, agora = Date.now()) { const v = logs && R.volta(e, logs, agora), x = v ? contaVolta(e, v.dias) : e; return contaFase(e.tot || 0, x.tot0 || 0, x.nv || 0); },
+  fase(e, logs, agora = Date.now()) { const v = logs && R.volta(e, logs, agora), x = v ? contaVolta(e, v.dias) : e, f = contaFase(e.tot || 0, x.tot0 || 0, x.nv || 0);
+    return e.novo && !v && f.tipo === "retomada" ? { ...f, novo: true, txt: `Começo, etapa ${f.etapa} de ${f.de}: carga leve, com ${f.rir} repetições de sobra` } : f; }, // novo = nunca treinou: não há carga de antes para voltar
   proximas(e, logs, n = 8) { const v = logs && R.volta(e, logs), x = v ? contaVolta(e, v.dias) : e, feitos = Math.floor(Math.max(0, e.tot - x.tot0) / ETAPA), ex = Object.values(R.fichaAtual(e).TREINOS).flatMap(t => t.ex);
     return Array.from({ length: n }, (_, i) => { const f = contaFase((feitos + i) * ETAPA, 0, x.nv); return { i, tipo: f.tipo, s: f.s, pct: f.pct, txt: f.txt, series: soma(ex.map(d => R.series(d, f))), atual: i === 0 }; }); },
   // Mais de 10 dias sem musculação. "Treinei fora do app" e o primeiro uso ficam em visto.volta: dali em diante a contagem recomeça
@@ -104,7 +107,7 @@ const R = T.regras = {
     const f = contaFase(e.tot, d.tot0, d.nv), treinos = (f.de - f.etapa + 1) * ETAPA, repete = contaFase(e.tot, e.tot0, e.nv).tipo === "retomada" && dias <= 21, p = u ? periodos(logs) : [], n = p.length, durou = n ? p[n - 1].semanas : 0;
     return { dias, nv: d.nv, treinos, n, durou, txt: `Que bom ver você de volta. Foram ${dias} dias: ${repete ? `repita a etapa ${f.etapa} da retomada` : treinos + " treinos para voltar à carga normal"}.`,
       conquista: n > 1 ? `É a sua ${n}ª volta, e a última durou ${plural(durou, "semana", "semanas")}.` : "" }; },
-  aceitaVolta(e, v, agora = Date.now()) { e.visto = { ...e.visto }; if (v) { Object.assign(e, contaVolta(e, v.dias)); delete e.visto.volta; } else e.visto.volta = { em: agora }; return e; },
+  aceitaVolta(e, v, agora = Date.now()) { e.visto = { ...e.visto }; if (v) { Object.assign(e, contaVolta(e, v.dias)); e.novo = false; delete e.visto.volta; } else e.visto.volta = { em: agora }; return e; },
   // Pausa na corrida: até 21 dias repete a semana anterior, até 42 volta duas (com pelo menos 3 corridas antes de um teste), depois recomeça
   voltaCorrida(e, logs = [], agora = Date.now()) { const u = logs.filter(l => ehCorrida(l.t)).sort(recente)[0]; if (!u) return null; const m = e.visto?.corrida, vale = m?.em >= quandoFoi(u), dias = T.dias(vale && !m.de ? T.hoje(new Date(m.em)) : u.d, T.hoje(new Date(agora)));
     if (dias <= 10) return null; const de = vale && m.de || e.wk, wk = dias <= 21 ? Math.max(1, de - 1) : dias <= 42 ? antesDoTeste(Math.max(1, de - 2)) : 1; if (wk >= e.wk) return null;
@@ -146,7 +149,7 @@ const R = T.regras = {
     const alvoLeve = com0 => da("mantem", B?.kg ?? U.kg, lo, com0);
     if (f.tipo === "leve") { const kg = B?.kg ?? U.kg; return alvoLeve("Semana leve: " + (kg == null ? "" : com(kg) + ", ") + lo + " " + un + (kg == null || tempo ? ", com folga" : " e 4 de sobra")); }
     if (f.tipo === "retomada") {
-      if (U.kg == null && B?.kg == null) return da("retoma", null, lo, `Retomada: ${lo} ${un}, com folga`);
+      if (U.kg == null && B?.kg == null) return da("retoma", null, lo, `${f.novo ? "Comece leve" : "Retomada"}: ${lo} ${un}, com folga`);
       const pri = U.reps[0], pesou = U.tipo === "retomada" && (pri < lo || (U.sobra != null && U.sobra <= 1)), menos = U.kg == null ? null : inv ? red(Math.min(corpo, U.kg + p(U.kg))) : R.menos(nome, U.kg, e);
       if (B?.kg != null) { const cheio = R.parte(nome, B.kg, f.pct, e), kg = pesou && U.pct === f.pct && !pesa(menos, cheio) ? menos : cheio; return da("retoma", kg, lo, `Retomada: ${com(kg)}, ${lo} ${un} e ${sobra} de sobra`); }
       // Nunca treinou completo com ele: não há de onde tirar a porcentagem, então vale só a sobra
@@ -216,12 +219,13 @@ const R = T.regras = {
   // Distribui os treinos nos dias livres. Testa todas as combinações e fica com a que cobre melhor o corpo, traz o que está há mais tempo parado,
   // guarda um dia para a corrida (a partir de 3 dias) e separa treinos parecidos. A conta olha a semana inteira, então fazer o previsto não muda o resto
   // `fixos` = [{ t, d }] que a pessoa escolheu: contam como feitos naquele dia, e o resto se arruma em volta
-  distribui(e, logs, livres, seg, fixos = []) { const F = R.fichaAtual(e).TREINOS, O = [...Object.keys(F), "P"].sort((a, b) => ORDEM_PADRAO.indexOf(a) - ORDEM_PADRAO.indexOf(b)), dom = somaDias(seg, 6), val = {}, alvo = {};
+  distribui(e, logs, livres, seg, fixos = []) { const F = R.fichaAtual(e).TREINOS, O = [...Object.keys(F), ...(R.corre(e) ? ["P"] : [])].sort((a, b) => ORDEM_PADRAO.indexOf(a) - ORDEM_PADRAO.indexOf(b)), dom = somaDias(seg, 6), val = {}, alvo = {};
     for (const t in F) { const v = val[t] = {}; for (const d of F[t].ex) { const x = R.ex(d[0][R.escolhido(t, d, e)]), p = (g, n) => { if (g) { v[g] = (v[g] || 0) + n; alvo[g] = (alvo[g] || 0) + n; } }; p(x.grupo, d[1]); for (const o of x.outros) p(o, d[1] / 2); } } val.P = {};
     const perna = t => ["Quadríceps", "Posterior de coxa", "Glúteo"].some(g => (val[t]?.[g] || 0) >= 3), tam = t => soma(Object.values(val[t] || {})), comum = (a, b) => { const m = Math.min(tam(a), tam(b)); return m ? soma(Object.keys(val[a]).map(g => Math.min(val[a][g], val[b]?.[g] || 0))) / m : 0; };
     const feito = [...logs.filter(l => l.t !== "L" && l.d <= dom), ...fixos], antes = feito.filter(l => l.d < seg && T.dias(l.d, seg) <= 5), nesta = feito.filter(l => l.d >= seg), usados = new Set(nesta.map(l => l.t)), restam = O.filter(t => !usados.has(t));
     const ult = {}; for (const l of feito) if (l.d < seg && (!ult[l.t] || l.d > ult[l.t])) ult[l.t] = l.d;
     const prim = [...feito].filter(l => l.d < seg && O.includes(l.t)).sort(recente)[0], i0 = prim ? (O.indexOf(prim.t) + 1) % O.length : 0, vez = t => (O.indexOf(t) - i0 + O.length) % O.length;
+    if (R.fichaAtual(e).dias === 3 && !restam.includes("P")) { const l = restam.sort((a, b) => vez(a) - vez(b)); return livres.map((_, i) => l[i] || null); } // corpo todo: um depois do outro
     const total = new Set(nesta.map(l => l.d)).size + livres.length, corre = restam.includes("P") && total >= 3, gs = Object.keys(alvo), pesoG = soma(gs.map(g => Math.sqrt(alvo[g])));
     const base = {}; for (const l of antes) for (const g in val[l.t] || {}) base[g] = (base[g] || 0) + val[l.t][g] * .35; for (const l of nesta) for (const g in val[l.t] || {}) base[g] = (base[g] || 0) + val[l.t][g];
     const perto = [...antes, ...nesta].map(l => ({ t: l.t, d: l.d }));
@@ -241,19 +245,21 @@ const R = T.regras = {
   habitoDe(e, dias, hoje = T.hoje()) { const ini = segunda(hoje); return [...new Set([...(e.habito?.length ? e.habito : [0, 1, 2, 3, 4, 5]).filter(n => somaDias(ini, n) < hoje), ...dias.map(d => T.dias(ini, d))])].sort(); },
   // Os dias que sobram se hoje não der, e o primeiro dia livre depois, para quem quiser compensar
   semHoje(e, logs, hoje = T.hoje()) { const w = R.semana(e, logs, hoje), feitos = w.dias.filter(x => x.feito.some(t => t !== "L")).map(x => x.d), nunca = !w.definida, dom = w.dias[6].d;
-    const resto = nunca ? R.diasProvaveis(e, w.ini).filter(d => d > hoje && !(e.fora || []).some(f => d >= f.de && d <= f.ate)).slice(0, Math.max(0, (e.meta || 5) - feitos.length)) : w.dias.filter(x => x.d > hoje && x.quer).map(x => x.d);
+    const resto = nunca ? R.folgados(e, R.diasProvaveis(e, w.ini).filter(d => d > hoje && !(e.fora || []).some(f => d >= f.de && d <= f.ate)), feitos).slice(0, Math.max(0, (e.meta || 5) - feitos.length)) : w.dias.filter(x => x.d > hoje && x.quer).map(x => x.d);
     return { dias: [...feitos, ...resto], livre: w.dias.find(x => x.d > hoje && x.d <= dom && !resto.includes(x.d) && !feitos.includes(x.d))?.d || null }; },
   // Treinos que podem cair num dia: os da ficha, na ordem do plano, e a corrida principal
-  trocaveis: e => [...Object.keys(R.fichaAtual(e).TREINOS), "P"].sort((a, b) => ORDEM_PADRAO.indexOf(a) - ORDEM_PADRAO.indexOf(b)),
+  trocaveis: e => [...Object.keys(R.fichaAtual(e).TREINOS), ...(R.corre(e) ? ["P"] : [])].sort((a, b) => ORDEM_PADRAO.indexOf(a) - ORDEM_PADRAO.indexOf(b)),
   // Dias em que a pessoa treinou sem o app e me contou. Entram na conta da semana, mas não no histórico de cargas
   comMarcados(e, logs) { const m = Object.entries(e?.marcados || {}); if (!m.length) return logs; const foi = new Set(logs.filter(conta).map(l => l.d)); return [...logs, ...m.filter(([d]) => !foi.has(d)).map(([d, t]) => ({ id: "~" + d, d, t, marcado: true }))]; },
   // Como está a semana de `hoje`. Se a pessoa nunca respondeu, supõe os dias seguidos a partir de hoje, sem domingo, até a meta
   semana(e, logs = [], hoje = T.hoje()) { return mSemana(e, logs, hoje, () => { const reais = new Set(logs.filter(conta).map(l => l.d)); logs = R.comMarcados(e, logs); const seg = segunda(hoje), dd = R.diasDa(e, seg), S = dd && { dias: dd }, fora = d => (e.fora || []).some(f => d >= f.de && d <= f.ate), L7 = Array.from({ length: 7 }, (_, i) => somaDias(seg, i)), ts = d => logs.filter(l => l.d === d).sort(recente).reverse().map(l => l.t), foi = d => ts(d).some(t => t !== "L");
-    const nf = L7.filter(foi).length, livres = S ? S.dias.filter(d => d >= hoje && !foi(d)).sort() : R.diasProvaveis(e, seg).filter(d => d >= hoje && !foi(d) && !fora(d)).slice(0, Math.max(0, (e.meta || 5) - nf)), fx = S && e.semana?.ini === seg && e.semana.fixo || {}, jaFoi = new Set(L7.flatMap(ts)), pos = R.trocaveis(e), fixo = Object.fromEntries(livres.filter(d => pos.includes(fx[d]) && !jaFoi.has(fx[d])).map(d => [d, fx[d]])), soltos = livres.filter(d => !fixo[d]), auto = R.distribui(e, logs, soltos, seg, Object.entries(fixo).map(([d, t]) => ({ d, t }))), lugar = livres.map(d => fixo[d] || auto[soltos.indexOf(d)] || null);
+    const nf = L7.filter(foi).length, livres = S ? S.dias.filter(d => d >= hoje && !foi(d)).sort() : R.folgados(e, R.diasProvaveis(e, seg).filter(d => d >= hoje && !foi(d) && !fora(d)), L7.filter(foi)).slice(0, Math.max(0, (e.meta || 5) - nf)), fx = S && e.semana?.ini === seg && e.semana.fixo || {}, jaFoi = new Set(L7.flatMap(ts)), pos = R.trocaveis(e), fixo = Object.fromEntries(livres.filter(d => pos.includes(fx[d]) && !jaFoi.has(fx[d])).map(d => [d, fx[d]])), soltos = livres.filter(d => !fixo[d]), auto = R.distribui(e, logs, soltos, seg, Object.entries(fixo).map(([d, t]) => ({ d, t }))), lugar = livres.map(d => fixo[d] || auto[soltos.indexOf(d)] || null);
     const dias = L7.map(d => { const i = livres.indexOf(d); return { d, hoje: d === hoje, passou: d < hoje, feito: ts(d), t: i < 0 ? null : lugar[i] || null, quer: S ? S.dias.includes(d) : i >= 0, livre: i >= 0 && !lugar[i], fixo: !!fixo[d], marcado: !!(e.marcados?.[d] && ts(d).length && !reais.has(d)), leve: false }; });
     // Corrida leve: a segunda da semana, depois do Superior ou de outro treino sem pernas, nunca colada na corrida principal
-    if (!logs.some(l => l.t === "L" && l.d >= seg && l.d <= L7[6])) { const corr = dias.findIndex(y => y.t === "P" || y.feito.includes("P")), perna = y => [y.t, ...y.feito].some(t => t === "B" || t === "E"), pode = dias.filter((y, i) => !y.passou && !perna(y) && (corr < 0 || Math.abs(i - corr) > 1) && (y.t ? y.t !== "P" : y.hoje && y.feito.some(t => t !== "P"))), x = pode.find(y => y.t === "A" || y.feito.includes("A")) || pode[0]; if (x) x.leve = true; }
+    if (R.corre(e) && !logs.some(l => l.t === "L" && l.d >= seg && l.d <= L7[6])) { const corr = dias.findIndex(y => y.t === "P" || y.feito.includes("P")), perna = y => [y.t, ...y.feito].some(t => daFicha(t).includes("pernas")), pode = dias.filter((y, i) => !y.passou && !perna(y) && (corr < 0 || Math.abs(i - corr) > 1) && (y.t ? y.t !== "P" : y.hoje && y.feito.some(t => t !== "P"))), x = pode.find(y => y.t === "A" || y.feito.includes("A")) || pode[0]; if (x) x.leve = true; }
     const na = new Set([...dias.map(y => y.t), ...dias.flatMap(y => y.feito)]); return { ini: seg, definida: !!S, dias, ficam: T.data.ORDEM.filter(t => !na.has(t)), perdidos: S ? S.dias.filter(d => d < hoje && !foi(d)) : [], total: S ? S.dias.length : nf + livres.length }; }); },
+  // Ficha de corpo todo: um dia de descanso entre os treinos. Nas outras, os dias podem ser seguidos
+  folgados(e, dias, feitos = []) { if ((R.fichaAtual(e).dias || 9) > 3) return dias; const l = [...feitos]; return dias.filter(d => l.every(x => Math.abs(T.dias(x, d)) > 1) && l.push(d)); },
   // Dias da semana de costume: os da última semana planejada; sem isso, de segunda em diante
   diasProvaveis(e, seg) { const h = (e.habito || []).filter(n => n >= 0 && n <= 6), l = h.length ? h : [0, 1, 2, 3, 4, 5]; return l.map(n => somaDias(seg, n)).sort(); },
   // O próximo treino. Com o estado, segue a semana planejada e diz o dia; sem ele, só a ordem
@@ -324,7 +330,7 @@ const Hi = T.hist = {
   musculos(logs, e, hoje = T.hoje()) { const q = {}, seg = segunda(hoje), dom = somaDias(seg, 6), f = R.fase(e, logs), poe = (n, s, a, b) => { const x = R.ex(n), g = g => q[g] ||= { feitas: 0, planejadas: 0, indiretas: 0, planejadasInd: 0 }; if (x.grupo) g(x.grupo)[a] += s; for (const o of x.outros) g(o)[b] += s / 2; };
     for (const l of logs) if (l.d >= seg && l.d <= dom) for (const x of l.ex || []) poe(x.n, feitas(x).length, "feitas", "indiretas");
     const F = R.fichaAtual(e).TREINOS; for (const t in F) for (const d of F[t].ex) poe(d[0][R.escolhido(t, d, e)], R.series(d, f), "planejadas", "planejadasInd");
-    return T.data.GRUPOS.map(grupo => ({ grupo, ...(q[grupo] || { feitas: 0, planejadas: 0, indiretas: 0, planejadasInd: 0 }) })); },
+    return T.data.GRUPOS.map(grupo => ({ grupo, ...(q[grupo] || { feitas: 0, planejadas: 0, indiretas: 0, planejadasInd: 0 }) })).filter(g => g.feitas || g.planejadas || g.indiretas || g.planejadasInd); }, // só os músculos que o plano trabalha
   // Só vale contra uma semana completa anterior: sair da retomada não é recorde
   recordes(s, logs) { const out = [], q = quandoFoi(s), feitos = new Map(); for (const x of s.ex || []) { const n = R.nome(x.n), l = feitas(x); if (l.length) feitos.set(n, [...(feitos.get(n) || []), ...l]); }
     for (const [nome, sets] of feitos) { const H = historico(nome, logs).filter(h => h.l.id !== s.id && quandoFoi(h.l) < q); if (!H.some(h => h.tipo === "cheia")) continue; const inv = R.inverso(nome), x = R.ex(nome), kg = extremo(nome, sets), antes = H.map(h => ({ d: h.l.d, sets: h.sets, kg: extremo(nome, h.sets) })), m = melhorDe(antes, "kg", inv);
@@ -344,7 +350,7 @@ const Hi = T.hist = {
 // Duas chaves: o estado, pequeno, é gravado a cada toque; o histórico, que cresce por anos, só quando muda.
 // "meutreino.v1" é o nome antigo e continua, porque js/plataforma.js olha para ela. "antes" guarda a v1 como estava, até faltar espaço
 const CHAVE = "meutreino.v1", HIST = "meutreino.log", ANTES = "meutreino.v1.antes";
-const PADRAO = () => ({ v: 2, kg: {}, wk: 1, tot: 0, tot0: 0, nv: 2, cur: null, upd: 0, meta: 5, passo: {}, troca: {}, ficha: null, fichas: [], fora: [], visto: {}, comecou: false, peso: null, semana: null, habito: [], marcados: {} });
+const PADRAO = () => ({ v: 2, kg: {}, wk: 1, tot: 0, tot0: 0, nv: 2, cur: null, upd: 0, meta: 5, passo: {}, troca: {}, ficha: null, fichas: [], fora: [], visto: {}, comecou: false, novo: false, sexo: null, corre: null, peso: null, semana: null, habito: [], marcados: {} });
 const estado = PADRAO(), guarda = { log: {}, med: {} }, ouvintes = new Set();
 let lista = null, iniciado = false, sit = "salvo", sujo = false; // sujo = o histórico mudou e ainda não foi gravado
 
@@ -363,7 +369,7 @@ const arrumaCur = c => { if (!c?.id || !c.t || !(ehCorrida(c.t) ? c.run : Array.
   const antiga = !c.fase; c.mob = T.data.mob(c.t).map((_, i) => !!c.mob?.[i]); if (antiga) { delete c.desc; delete c.foco; } return { ...c, fase }; };
 // Estado de qualquer versão → v2, sem campo estranho nem número impossível. Troca por posição (opt) sai: as posições mudaram
 const limpa = bruto => { const e = copia(objeto(bruto)), tot = Math.max(0, entre(e.tot, 0, 1e6, 0)); delete e.opt;
-  return { ...PADRAO(), ...e, v: 2, kg: numeros(e.kg), wk: entre(e.wk, 1, 16, 1), tot, tot0: entre(e.tot0, 0, tot, 0), nv: entre(e.nv, 0, 3, 2), upd: num(e.upd) ? e.upd : 0, meta: entre(e.meta, 3, 6, 5),
+  return { ...PADRAO(), ...e, v: 2, kg: numeros(e.kg), wk: entre(e.wk, 1, 16, 1), tot, tot0: entre(e.tot0, 0, tot, 0), nv: entre(e.nv, 0, 3, 2), upd: num(e.upd) ? e.upd : 0, meta: entre(e.meta, 2, 6, 5), novo: e.novo === true, sexo: e.sexo === "m" || e.sexo === "h" ? e.sexo : null, corre: typeof e.corre === "boolean" ? e.corre : null,
     passo: Object.fromEntries(Object.entries(numeros(e.passo)).filter(x => x[1] > 0)), troca: objeto(e.troca), ficha: fichaBoa(e.ficha), fichas: (Array.isArray(e.fichas) ? e.fichas : []).filter(f => f?.id && f.nome), fora: (Array.isArray(e.fora) ? e.fora : []).filter(f => ehData(f?.de) && ehData(f?.ate)), visto: objeto(e.visto), semana: ehData(e.semana?.ini) && Array.isArray(e.semana.dias) ? { ini: e.semana.ini, dias: e.semana.dias.filter(ehData), fixo: porDia(e.semana.fixo) } : null, marcados: porDia(e.marcados), habito: Array.isArray(e.habito) ? [...new Set(e.habito.filter(n => Number.isInteger(n) && n >= 0 && n <= 6))] : [], comecou: !!e.comecou, peso: num(e.peso) && e.peso > 0 ? e.peso : null }; };
 const poe = novo => { for (const k in estado) if (!(k in novo)) delete estado[k]; Object.assign(estado, novo); }; // sem trocar o objeto, porque as telas podem estar com ele na mão
 const registros = (x, serve) => Object.fromEntries(Object.entries(objeto(x)).filter(([, v]) => v && typeof v === "object" && serve(v)));
@@ -429,7 +435,7 @@ T.store = {
   gravaMed(m) { const d = m.d || T.hoje(), kg = m.kg ?? null, cin = m.cin ?? null; if (kg === null && cin === null) return T.store.apagaMed(d); guarda.med[d] = { d, kg, cin }; estado.peso = pesoAtual(); mudou(true); },
   apagaMed(d) { if (!guarda.med[d]) return; delete guarda.med[d]; estado.peso = null; estado.peso = pesoAtual(); mudou(true); },
   // Primeiro uso. Pulou a pergunta: nível 2, ou o ponto em que já estava, se veio da versão antiga
-  comeca({ nv, meta } = {}) { if (num(nv) || !estado.tot) { estado.nv = entre(nv, 0, 3, 2); estado.tot0 = estado.tot; } if (num(meta)) estado.meta = entre(meta, 3, 6, 5); estado.comecou = true; if (num(nv) || !estado.tot) estado.visto.volta = { em: Date.now() }; mudou(); },
+  comeca({ nv, meta, sexo, corre, novo } = {}) { estado.novo = !!novo; if (sexo) estado.sexo = sexo; if (typeof corre === "boolean") estado.corre = corre; if (num(nv) || !estado.tot) { estado.nv = entre(nv, 0, 3, 2); estado.tot0 = estado.tot; } if (num(meta)) estado.meta = entre(meta, 2, 6, 5); estado.comecou = true; if (num(nv) || !estado.tot) estado.visto.volta = { em: Date.now() }; mudou(); },
   // Dias em que a pessoa vai nesta semana. Os já feitos entram sozinhos. Com `repete`, viram o costume das próximas
   // `fixo` = { dia: treino } escolhido à mão; sem ele, fica o que já havia
   planeja(dias, hoje = T.hoje(), repete = !estado.habito.length, fixo) { const ini = segunda(hoje), fim = somaDias(ini, 6), fx = porDia(fixo || (estado.semana?.ini === ini && estado.semana.fixo)), feitos = R.comMarcados(estado, T.store.logs()).filter(l => l.t !== "L" && l.d >= ini && l.d <= fim).map(l => l.d), l = [...new Set([...feitos, ...dias.filter(d => ehData(d) && d >= ini && d <= fim)])].sort(); estado.semana = { ini, dias: l, fixo: Object.fromEntries(Object.entries(fx).filter(([d]) => l.includes(d) && !feitos.includes(d))) }; estado.visto.sem = ini;
@@ -438,7 +444,7 @@ T.store = {
   folgaHoje(outro, hoje = T.hoje()) { const x = R.semHoje(estado, T.store.logs(), hoje); const fx = { ...(estado.semana?.ini === segunda(hoje) && estado.semana.fixo) }; if (outro && fx[hoje]) fx[outro] = fx[hoje]; T.store.planeja([...x.dias, ...(outro ? [outro] : [])], hoje, false, fx); },
   // "Neste dia eu já treinei": t = treino, ou null para tirar. Só vale para dias que já passaram
   marca(d, t, hoje = T.hoje()) { if (!ehData(d) || d >= hoje) return; if (t) estado.marcados[d] = t; else delete estado.marcados[d]; mudou(); },
-  poeMeta(n) { estado.meta = entre(n, 3, 6, estado.meta); mudou(); },
+  poeMeta(n) { estado.meta = entre(n, 2, 6, estado.meta); mudou(); },
   aceitaVolta(v) { R.aceitaVolta(estado, v); mudou(); },
   aceitaCorrida(v) { R.aceitaCorrida(estado, v); mudou(); },
   pulaLeve() { if (R.fase(estado, T.store.logs()).tipo !== "leve") return; estado.nv = 0; estado.tot0 = estado.tot; mudou(); },
@@ -448,7 +454,7 @@ T.store = {
   tiraFora(i) { estado.fora.splice(i, 1); mudou(); },
   vi(chave, v = true) { estado.visto[chave] = v; mudou(); },
   // Passa a valer a ficha nova. A anterior vai para `fichas`, com o nome que o histórico mostra; se nunca foi usada, é só trocada
-  novaFicha(TREINOS, nome) { if (R.confereFicha(TREINOS)) return false; const F = arrumaFicha(TREINOS), f = estado.ficha, n = estado.fichas.length + T.data.FICHAS.length + 1, no = String(nome || "").trim().slice(0, 40);
+  novaFicha(TREINOS, nome) { if (R.confereFicha(TREINOS)) return false; const F = arrumaFicha(TREINOS), f = estado.ficha, n = estado.fichas.length + T.data.FICHAS.filter(f => (f.sexo === "m") === (estado.sexo === "m")).length + 1, no = String(nome || "").trim().slice(0, 40);
     if (igual(F, R.fichaAtual(estado).TREINOS)) { if (f && no) { f.nome = no; mudou(); } return R.fichaAtual(estado); }
     const outros = new Set([...T.data.FICHAS, ...estado.fichas, ...(f && usada(f) ? [f] : [])].map(x => x.id)); let id = T.hoje(), i = 2; while (outros.has(id)) id = T.hoje() + "-" + i++;
     const era = f && !usada(f) ? f.nome : null; arquiva(); estado.ficha = { id, nome: no || era || "Ficha " + (f && usada(f) ? n + 1 : n), desde: T.hoje(), TREINOS: F }; mudou(); return estado.ficha; },

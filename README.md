@@ -10,7 +10,7 @@ Os treinos anotados ficam só no iPhone. Em Plano, "Guardar cópia" gera um arqu
 `www/` é o app. `ios/` é o projeto do Xcode, feito com Capacitor. O fluxo em `.github/workflows/app.yml` atualiza os dois a cada envio.
 A fonte Archivo está em `www/fontes`, com a licença dela.
 
-O boneco 3D usa a malha, a pele, o cabelo e o tênis do MakeHuman (CC0), trabalhados para este app, e é desenhado em WebGL 2 pelos arquivos de `www/js/anim`. O corpo pronto está em `corpo-1.js`; se ele mudar, troque o número no nome, em `figura.js` e em `sw.js`.
+O boneco 3D usa a malha, a pele, o cabelo e o tênis do MakeHuman (CC0), trabalhados para este app, e é desenhado em WebGL 2 pelos arquivos de `www/js/anim`. Os corpos prontos estão em `corpo-2.js` (homem) e `corpof-1.js` (mulher, com os ajustes de encaixe dela); se um mudar, troque o número no nome, em `figura.js` e em `sw.js`.
 
 Movimentos conferidos com desenhos de Workout Guide (Bryl Lim) e Everkinetic (CC BY-SA 4.0), stickfit (CC BY 4.0) e tv-exercise-figures (MIT). As animações foram escritas do zero; nenhum desenho foi copiado.
 

@@ -11,3 +11,6 @@
 .in-meta button{min-height:72px;border-radius:var(--r-ctl);font-size:34px;font-weight:800}
 .in-ex{margin:14px 4px 8px;font-size:16px}.in-sem{margin-bottom:18px}.in-chao .seg+.in-ex{min-height:42px;margin-bottom:14px}
 @media (max-height:700px){.in-p{font-size:17px}.in-op .bt{min-height:50px}.in-meta button{min-height:58px}}
+/* Homem ou mulher: os dois bonecos parados, sem baixar nenhum corpo ainda */
+.in-duo .pl-cena{display:none}.in-duo .in-vaga{display:flex;justify-content:center;align-items:flex-end;gap:6%}.in-duo .in-vaga img{height:100%;max-height:560px;min-width:0;object-fit:contain;object-position:bottom}
+.in-quem{grid-template-columns:1fr 1fr}.in-quem .bt{min-height:66px;font-size:21px}.in-quem [aria-pressed=true]{background:var(--tinta);color:var(--sobre)}
