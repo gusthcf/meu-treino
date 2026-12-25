@@ -13,7 +13,7 @@ T.anim.define({
     { tronco: -13, toracica: -7, escapula: [-3, -4], braco: { mao: [9, 102, 10], cotovelo: [-.5, -1, .7] } }] },
 "Elevação lateral com halteres": {
   vista: { giro: 82, alto: 7 }, musculos: { ombro: 1, trapezio: .3 }, eq: [["halteres", { eixo: [1, 0, 0] }]],
-  poses: [{ quadril: [0, 92, 0], tronco: 4, perna: { pe: [0, 0, 13], abre: 14 }, braco: { ang: [9, 80], cot: 14, dobra: [1, 0, 0] } }, { braco: { ang: [84, 78], cot: 14 } }] },
+  poses: [{ quadril: [-1, 92, 0], tronco: 5, pescoco: -3, escapula: [0, -1, 0], perna: { pe: [0, 0, 13], abre: 14 }, braco: { ang: [13, 72], cot: 18, dobra: [1, 0, 0] } }, { escapula: [0, -2.2, 2.2], braco: { ang: [82, 74], cot: 18 } }] },
 "Supino máquina": {
   vista: { giro: 42, alto: 10 }, musculos: { peito: 1, "ombro frente": .5, triceps: .6 }, eq: [["assento", { x: 8, y: 47, comp: 34, encosto: 82, enc: 74 }], ["alavanca", { de: [33, 10], z: 38 }], ["pilha", { x: -56, alt: 140, razao: .7 }]],
   poses: [{ quadril: [0, 57, 0], tronco: -8, escapula: [-3, -1], perna: { pe: [44, 0, 17] }, braco: { mao: [13, 95, 34], cotovelo: [-1, -.7, .9] } }, { escapula: [0, -1], braco: { mao: [52.5, 95, 24] } }] },
@@ -46,10 +46,10 @@ T.anim.define({
   poses: [{ quadril: [0, 57, 0], tronco: -7, pescoco: 3, perna: { pe: [44, 0, 18], joelho: [1, .6, .3] }, braco: { mao: [-1, 121, 33], cotovelo: [.35, -1, .25] } }, { braco: { mao: [-4, 164, 20], cotovelo: [.3, -.5, 1] } }] },
 "Elevação lateral na polia": {
   soLado: "D", quadroMini: [-82, -174, 48, -44], vista: { giro: 76, alto: 7 }, musculos: { ombro: 1, trapezio: .3 }, eq: [["polia", { de: [16, 16, -58], torre: 16, tz: -72, alt: 150, mao: "D" }]],
-  poses: [{ quadril: [0, 92, 0], tronco: 2, perna: { pe: [0, 0, 13], abre: 14 }, bracoE: { ang: [9, 70], cot: 16, dobra: [1, 0, -.3] }, bracoD: { ang: [19, 26], cot: 14, dobra: [.4, 0, -1] } }, { bracoD: { ang: [84, 80], cot: 14, dobra: [1, 0, -.2] } }] },
+  poses: [{ quadril: [0, 92, 0], tronco: 2, escapulaD: [0, -1, 0], perna: { pe: [0, 0, 13], abre: 14 }, bracoE: { ang: [9, 70], cot: 16, dobra: [1, 0, -.3] }, bracoD: { ang: [19, 26], cot: 14, dobra: [.4, 0, -1] } }, { escapulaD: [0, -2.2, 2.2], bracoD: { ang: [82, 78], cot: 16, dobra: [1, 0, -.2] } }] },
 "Elevação lateral na máquina": {
   vista: { giro: 32, alto: 11 }, musculos: { ombro: 1, trapezio: .3 }, eq: [["assento", { x: 8, y: 47, comp: 34, encosto: 88, enc: 50 }], ["lateral", {}]],
-  poses: [{ quadril: [0, 57, 0], tronco: -3, perna: { pe: [44, 0, 17] }, braco: { ang: [14, 90], cot: 80, dobra: [1, 0, 0] } }, { braco: { ang: [86, 90], cot: 80 } }] },
+  poses: [{ quadril: [0, 57, 0], tronco: -3, escapula: [0, -1, 0], perna: { pe: [44, 0, 17] }, braco: { ang: [15, 88], cot: 80, dobra: [1, 0, 0] } }, { escapula: [0, -2.4, 2.4], braco: { ang: [82, 86], cot: 80 } }] },
 "Crucifixo inverso com halteres": {
   quadro: [-80, -115, 89, 26], vista: { giro: -52, alto: 18 }, musculos: { "ombro atras": 1, meio: .7, trapezio: .3 }, eq: [["apoioPeito", { x: -14, y: 55.6, ang: 30, comp: 50 }], ["halteres", { eixo: [1, 0, 0] }]],
   poses: [{ quadril: [-20, 66, 0], tronco: 60, pescoco: 2, escapula: [2, 0], perna: { pe: [-76, 0, 14], ponta: true, sola: -35 }, braco: { ang: [6, 90], cot: -14 } }, { escapula: [-3, 0], braco: { ang: [86, 88], cot: -14 } }] },

@@ -454,10 +454,10 @@ T.store = {
   tiraFora(i) { estado.fora.splice(i, 1); mudou(); },
   vi(chave, v = true) { estado.visto[chave] = v; mudou(); },
   // Passa a valer a ficha nova. A anterior vai para `fichas`, com o nome que o histórico mostra; se nunca foi usada, é só trocada
-  novaFicha(TREINOS, nome) { if (R.confereFicha(TREINOS)) return false; const F = arrumaFicha(TREINOS), f = estado.ficha, n = estado.fichas.length + T.data.FICHAS.filter(f => (f.sexo === "m") === (estado.sexo === "m")).length + 1, no = String(nome || "").trim().slice(0, 40);
+  novaFicha(TREINOS, nome) { if (R.confereFicha(TREINOS)) return false; const F = arrumaFicha(TREINOS), f = estado.ficha, n = Math.max(0, ...[...estado.fichas, ...(f ? [f] : [])].map(x => +(/^Ficha (\d+)$/.exec(x.nome)?.[1] || 0))) + 1, no = String(nome || "").trim().slice(0, 40);
     if (igual(F, R.fichaAtual(estado).TREINOS)) { if (f && no) { f.nome = no; mudou(); } return R.fichaAtual(estado); }
     const outros = new Set([...T.data.FICHAS, ...estado.fichas, ...(f && usada(f) ? [f] : [])].map(x => x.id)); let id = T.hoje(), i = 2; while (outros.has(id)) id = T.hoje() + "-" + i++;
-    const era = f && !usada(f) ? f.nome : null; arquiva(); estado.ficha = { id, nome: no || era || "Ficha " + (f && usada(f) ? n + 1 : n), desde: T.hoje(), TREINOS: F }; mudou(); return estado.ficha; },
+    const era = f && !usada(f) ? f.nome : null; arquiva(); estado.ficha = { id, nome: no || era || "Ficha " + n, desde: T.hoje(), TREINOS: F }; mudou(); return estado.ficha; },
   fichaPadrao() { if (!estado.ficha) return; arquiva(); estado.ficha = null; mudou(); },
   // Cópia de segurança: texto, conferência e troca completa (recarrega a tela)
   copia: () => JSON.stringify({ app: "meutreino", v: 2, quando: Date.now(), estado, log: guarda.log, med: guarda.med }),

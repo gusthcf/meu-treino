@@ -5,7 +5,7 @@ const ARQ = ["./", "index.html", "manifest.webmanifest", "fontes/archivo.woff2",
   ...lista("js/", ".js", "data dicas ui store grafico semana hoje treino voz voz-f voz-m correr inicio resumo evolucao plano ficha capacitor plataforma"), ...lista("js/anim/", ".js", "motor especiais ex-a ex-b ex-c ex-d mob esqueleto gl4 acerto desvio apoio cena figura medidas")];
 // O corpo do boneco tem 3 MB e só um dos dois é usado: a página avisa qual, e ele fica guardado. Na versão nova, aproveita o que já está
 // no aparelho. Mudou o arquivo, muda o número no nome, aqui e em figura.js
-const PESADO = ["js/anim/corpo-2.js", "js/anim/corpof-1.js"], tipo = u => /corpof?-/.exec(u)?.[0];
+const PESADO = ["js/anim/corpo-2.js", "js/anim/corpof-2.js"], tipo = u => /corpof?-/.exec(u)?.[0];
 const herda = async c => { const tem = []; for (const k of await caches.keys()) if (k !== C && k.startsWith("meutreino-")) for (const r of await (await caches.open(k)).keys()) if (tipo(r.url)) tem.push(tipo(r.url));
   for (const u of PESADO) { if (!tem.includes(tipo(u))) continue; const ja = await caches.match(u); if (ja) await c.put(u, ja); else await c.add(u); } };
 addEventListener("install", e => e.waitUntil(caches.open(C).then(c => c.addAll(ARQ.map(u => new Request(u, { cache: "reload" }))).then(() => herda(c))).then(() => skipWaiting())));

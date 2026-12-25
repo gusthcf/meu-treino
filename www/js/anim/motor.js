@@ -59,7 +59,7 @@ const resolve = pose => {
     const BB = b.rel ? { F: om.F, U: om.U, S: om.S } : B;
     if (b.mao) alvoDir = uni(soma(z(b.mao), o, -1)); else { ang = direcao(BB, b.ang[0], b.ang[1], lado); alvoDir = ang.d; }
     const sobe = suave(-.35, .95, pt(alvoDir, om.U)); // braço acima da linha do ombro leva a escápula junto
-    o = soma(soma(soma(o, om.U, sobe * 6 + esc[1]), om.S, -sobe * 3.5 * lado), om.F, esc[0]);
+    o = soma(soma(soma(o, om.U, sobe * 6 + esc[1]), om.S, ((esc[2] || 0) - sobe * 3.5) * lado), om.F, esc[0]);
     let cot, mao, hinge;
     if (b.mao) { const r = dois(o, z(b.mao), O.braco, O.ante + (b.plana ? 0 : O.punho), z(b.cotovelo || [-.6, -1, .5])); cot = r.m; mao = r.f; J.falta = max(J.falta, r.falta); hinge = vezes(r.p, -1); }
     else { hinge = b.dobra ? uni(perp(z(b.dobra), ang.d)) : ang.der; cot = soma(o, ang.d, O.braco); mao = soma(cot, soma(vezes(ang.d, cos(b.cot * RAD)), hinge, sin(b.cot * RAD)), O.ante + (b.plana ? 0 : O.punho)); }

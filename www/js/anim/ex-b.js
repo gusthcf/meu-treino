@@ -50,8 +50,8 @@ T.anim.define({
 "Agachamento búlgaro": {
   vista: { giro: 22, alto: 8 }, musculos: { quadriceps: 1, gluteo: .8 },
   eq: [["halteres", { eixo: [1, 0, 0] }], ["caixa", { c: [-83, 40, 0], h: [15, 4, 34], cor: "estofado", cam: -30 }], ["tubo", { a: [-83, 32, 24], b: [-83, 3, 24], r: 2.4, cam: -32 }], ["tubo", { a: [-83, 32, -24], b: [-83, 3, -24], r: 2.4, cam: -34 }], ["tubo", { a: [-97, 3, 24], b: [-69, 3, 24], r: 2.4, cam: -32 }], ["tubo", { a: [-97, 3, -24], b: [-69, 3, -24], r: 2.4, cam: -34 }]],
-  poses: [{ quadril: [-13, 51, 0], tronco: 18, pescoco: -10, pernaD: { pe: [22, 0, 9], joelho: [1, .3, .15] }, pernaE: { pe: [-74, 50.4, 9], ponta: true, sola: -128, abre: 0, joelho: [1, -.8, 0] }, braco: { ang: [3, 60], cot: 6 } },
-    { quadril: [0, 87, 0], tronco: 8, pescoco: -4, pernaE: { sola: -138 }, braco: { ang: [-4, 60], cot: 6 } }] },
+  poses: [{ quadril: [-13, 51, 0], tronco: 18, pescoco: -10, pernaD: { pe: [22, 0, 9], joelho: [1, .3, .15] }, pernaE: { pe: [-74, 50.4, 9], ponta: true, sola: -128, abre: 0, joelho: [1, -.8, 0] }, braco: { ang: [11, 84], cot: 5 } },
+    { quadril: [0, 87, 0], tronco: 8, pescoco: -4, pernaE: { sola: -138 }, braco: { ang: [11, 84], cot: 5 } }] },
 "Passada com halteres": {
   vista: { giro: 22, alto: 8 }, ritmo: { sobe: 1.9, desce: 2.4 }, musculos: { quadriceps: 1, gluteo: .8 }, eq: [["halteres", { eixo: [1, 0, 0] }]],
   poses: [{ quadril: [43, 51, 0], tronco: 7, pescoco: -4, pernaD: { pe: [94, 0, 10], ponta: true, sola: 0, joelho: [1, .3, .15] }, pernaE: { pe: [13, 0, 10], ponta: true, sola: -70, joelho: [1, .2, 0] }, braco: { ang: [2, 60], cot: 6 } },

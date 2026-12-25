@@ -119,7 +119,7 @@ const GLUTEO = fichaDe([
   ["D", "Ombros", "Ombros, costas, peito e braços", ex("desen", 3, 90, 0, 2), ex("remaB", 3, 90, 0, 1), ex("incl", 3, 90, 0, 1), ex("tri", 2, 60, 1), ex("bi", 2, 60, 2), ex("pall", 3, 60)],
   ["E", "Glúteo 2", "Mais curto: agachamento, posterior e abdômen", ex("smith", 3, 120, 0, 2), ex("mesa", 2, 60, 0, 1), ex("abdP", 2, 60), ex("pantS", 2, 60, 1), ex("bug", 2, 60, 2)]]);
 // sexo: de quem é a ficha ("m" = mulher; sem nada = homem). dias = até quantos dias por semana ela vale
-const FICHAS = [{ id: "2026-12", nome: "Ficha 1", desde: "2026-12-23", TREINOS: FICHA_1 }, { id: "2026-12b", nome: "Ficha 2", desde: "2026-12-24", TREINOS: FICHA_2 },
+const FICHAS = [{ id: "2026-12", nome: "Ficha inicial", desde: "2026-12-23", TREINOS: FICHA_1 }, { id: "2026-12b", nome: "Ficha do app", desde: "2026-12-24", TREINOS: FICHA_2 },
   { id: "2026-12m3", nome: "Corpo todo", desde: "2026-12-25", sexo: "m", dias: 3, TREINOS: CORPO_TODO }, { id: "2026-12m4", nome: "Glúteo e pernas, 4 dias", desde: "2026-12-25", sexo: "m", dias: 4, TREINOS: Object.fromEntries("ABCD".split("").map(t => [t, GLUTEO[t]])) },
   { id: "2026-12m", nome: "Glúteo e pernas, 5 dias", desde: "2026-12-25", sexo: "m", TREINOS: GLUTEO }];
 // A ficha que vem com o app para esta pessoa
