@@ -42,7 +42,8 @@
 .tr-dh{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--topo) - 6px) 14px 0 24px;font-size:20px;font-weight:600}
 .tr-desc .t-rel{height:clamp(120px,39vw,150px);display:flex;align-items:center;justify-content:center;text-indent:-.05em;margin-top:6px}
 .tr-dv{flex:1;min-height:0;margin:14px 40px 10px}
-.tr-dp{padding:0 20px;display:grid;gap:12px}.tr-prox{display:block;min-height:44px;padding:0 4px;text-align:center}.tr-prox small{display:block;font-size:17px;line-height:1.3;color:var(--fraca);text-wrap:balance}.tr-prox .tr-pg{display:block;font-size:40px;font-weight:800;font-stretch:88%;letter-spacing:-.03em;line-height:1.1;margin:2px 0 4px}
+.tr-dp{padding:0 20px;display:grid;gap:12px}.tr-prox{display:flex;align-items:center;gap:14px;width:100%;padding:10px 12px 10px 10px;border-radius:22px;text-align:left;background:color-mix(in srgb,var(--tinta) 9%,transparent)}.tr-prox .mini{width:76px;height:76px;border-radius:16px}.tr-prox .cresce{min-width:0;display:grid;gap:1px}.tr-prox small{font-size:15px;font-weight:600;line-height:1.25;color:var(--fraca)}.tr-prox b{font-size:21px;font-weight:700;line-height:1.12;letter-spacing:-.015em;text-wrap:balance}.tr-prox b.longo{font-size:18px}.tr-prox b.g{font-size:28px;font-weight:800;font-stretch:90%;letter-spacing:-.025em}.tr-prox .cresce>span{font-size:16px;line-height:1.25}.tr-prox>svg{flex:none;color:var(--fraca)}
+.tr-foi{text-align:center;font-size:16px;line-height:1.25;color:var(--fraca)}
 .tr-db{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tr-sobra p{font-size:17px;font-weight:600;padding:0 4px 8px;line-height:1.2}.tr-off .tr-sobra .opc button{background:color-mix(in srgb,var(--tinta) 15%,transparent)}.tr-off .tr-sobra .opc [aria-pressed=true]{background:var(--tinta)}
 .tr-fim .tr-sobra{padding-bottom:12px}
@@ -64,3 +65,4 @@
 @media (max-width:374px){.tr-num.g5{font-size:42px!important}.tr-num .un{font-size:16px}}
 
 .tr-dor{display:grid;gap:8px;margin-top:14px}.tr-dor button{display:grid;gap:3px;padding:14px 16px;border-radius:20px;background:var(--ctl);text-align:left}.tr-dor b{font-size:18px}.tr-dor span{font-size:16px;line-height:1.3;text-wrap:pretty}
+@media (max-width:380px){.tr-prox{gap:12px;padding-right:8px}.tr-prox .mini{width:68px;height:68px}.tr-prox b:not(.g){font-size:18px}.tr-prox .cresce>span{font-size:15px}.tr-sobra p{font-size:16px;letter-spacing:-.01em}}
