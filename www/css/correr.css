@@ -61,3 +61,7 @@ main[data-k=anda] .co-vento i{animation-duration:calc(var(--passo,1.5s)*var(--v)
 .co-confere>.bt,.co-confere>.co-dois{width:auto;margin:0 -4px}
 .co-dois{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px!important}
 .co-min{text-align:center;font-size:22px;padding:14px 0 4px}.co-min b{font-size:70px;line-height:1;letter-spacing:-.04em}
+/* Livre ou com trechos */
+main[data-j=livre] .so-tre,main[data-j=trechos] .so-liv{display:none!important}
+.co-pe .bt.txt{margin-top:2px}.co-ctl.co-duas{grid-template-columns:1fr 1fr}
+.co-quando{margin-top:14px}.co-ritmo{min-height:24px;margin-top:12px;padding:0 4px;font-weight:600}

@@ -9,7 +9,7 @@ if (nativo) {
   // Avisos do descanso e da troca de trecho. O iPhone guarda até 64 marcados; uso 50
   const lista = () => { const c = T.store.estado.cur, ag = Date.now(), l = []; if (!c) return l; const mais = (ate, title, body) => { if (ate > ag + 500 && l.length < 50) l.push({ id: l.length + 1, title, body, schedule: { at: new Date(ate) } }); };
     if (c.desc) { const x = c.ex?.[c.desc.prox?.i]; mais(c.desc.ate, "Descanso acabou", x ? "Próxima série: " + x.n : "Volte para a próxima série"); }
-    const r = c.run; if (r?.base && !r.pausa && !r.acabou) { const s = T.data.corrida(c.t, r.wk).segs; let fim = r.base;
+    const r = c.run; if (r?.base && !r.livre && !r.pausa && !r.acabou) { const s = T.data.corrida(c.t, r.wk).segs; let fim = r.base;
       for (let i = r.i || 0; i < s.length && s[i].s !== null; i++) { fim += s[i].s * 1e3; const d = s[i + 1]; mais(fim, d ? d.n : "Corrida concluída", d ? (d.s === null ? "" : d.s >= 60 ? T.br(d.s / 60) + " min, " : d.s + " s, ") + T.br(d.kmh) + " km/h" : "Caminhe uns 5 minutos e abra o app para salvar"); } }
     return l; };
   let marcados = 0, chave = "", rel, pediu = false;
