@@ -17,6 +17,9 @@
 .hj-an{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;font-size:17px;font-weight:800;color:var(--cor-t);background:var(--cor);outline:2.5px solid transparent;outline-offset:2.5px;transition:outline-color var(--t-troca) var(--sai)}.hj-an.vz{background:none;box-shadow:inset 0 0 0 2px var(--vago)}
 .hj-d.hj{color:var(--tinta);font-weight:800}.hj-d[aria-pressed=true]{color:var(--tinta);font-weight:800}.hj-d[aria-pressed=true] .hj-an{outline-color:var(--tinta)}
 .hj-pe{padding:12px 20px 4px}.hj-mp{min-height:44px;display:grid}.hj-mu{font-weight:600}
+/* treino do dia já feito: o selo em cima e, embaixo, o que ainda cabe hoje */
+.hj-ok{display:inline-flex;align-items:center;gap:7px;height:38px;margin:2px 0 4px -2px;padding:0 15px 0 11px;border-radius:19px;background:var(--tinta);color:var(--sobre);font-size:17px;font-weight:700}
+.hj-sug{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;border-radius:22px;text-align:left;background:color-mix(in srgb,var(--tinta) 11%,transparent)}.hj-sug .anilha{flex:none;width:52px;height:52px;font-size:22px}.hj-sug .cresce{display:grid;gap:1px;min-width:0}.hj-sug small{font-size:15px;font-weight:600;line-height:1.25}.hj-sug b{font-size:22px;font-weight:800;line-height:1.12;letter-spacing:-.02em}.hj-sug .cresce>span{font-size:16px;line-height:1.25}.hj-sug>svg{flex:none}.hj-sug+.bt{margin-top:10px}.hj-feito .hj-pe{padding-bottom:14px}
 /* folhas */
 .hj-lista{margin-top:8px}.hj-kg{white-space:nowrap;font-size:16px;text-align:right}.hj-kg b{font-size:21px}
 .hj-lista .dupla{position:relative}.hj-lista .dupla::after{content:"";position:absolute;z-index:1;left:33px;bottom:-10px;width:5px;height:20px;border-radius:3px;background:var(--tinta)}
