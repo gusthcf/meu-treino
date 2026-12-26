@@ -23,7 +23,7 @@ const semana = () => R.semana(est(), S.logs(), T.hoje()), doDia = x => { const t
 // O dia da semana em que o treino escolhido cai: hoje, se der; senão o próximo; senão o último que passou
 const achaDia = t => { const l = semana().dias.filter(x => doDia(x) === t); return (l.find(x => x.hoje) || l.find(x => !x.passou) || l.at(-1))?.d || null; };
 
-const faseTxt = f => f.novo ? `Começo, etapa ${f.etapa} de ${f.de}: carga leve` : f.tipo === "retomada" ? `Retomada, etapa ${f.etapa} de ${f.de}: ${Math.round(f.pct * 100)}% da carga` : f.tipo === "leve" ? "Semana leve: menos séries" : `Semana ${f.semana} de 5, todas as séries`;
+const faseTxt = f => f.novo ? `Começo, etapa ${f.etapa} de ${f.de}: carga leve` : f.tipo === "retomada" ? `Voltando aos poucos, etapa ${f.etapa} de ${f.de}` : f.tipo === "leve" ? "Semana leve: menos séries" : `Semana ${f.semana} de 5, todas as séries`;
 const corrida = () => D.corrida(tipo, wk);
 
 // ---------- desenho ----------
