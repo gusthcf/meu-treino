@@ -297,6 +297,8 @@ const pontosDe = (nome, H) => { const x = R.ex(nome), inv = R.inverso(nome);
     return { id: l.id, d: l.d, t: l.t, ficha: l.ficha ?? null, fase: tipo, kg, reps: noKg.length && !x.tempo ? Math.max(...noKg) : null, rm: rms.length && !x.tempo ? Math.max(...rms) : null, vol: inv || kg == null || x.tempo ? null : red(soma(sets.map(s => (s.kg || 0) * (s.reps || 0)))) || null, sets: sets.length, maisReps: x.tempo ? null : todas, tempo: x.tempo ? todas : null }; });
   const comKg = l.filter(p => p.kg != null).length * 2 >= l.length, unidade = comKg ? "kg" : x.tempo ? "s" : "reps"; for (const p of l) p.y = comKg ? p.kg : x.tempo ? p.tempo : p.maisReps; return { pontos: l, unidade, inv: inv && comKg }; };
 const melhorDe = (l, k, menor) => { let m = null; for (const p of l) if (p[k] != null && (!m || (menor ? p[k] < m[k] : p[k] > m[k]))) m = p; return m; };
+// Mobilidade feita no treino: metade dos movimentos ou mais. Treino pela metade não entra no tempo médio
+const fezMob = l => { const n = l.mob?.length || 0; return n > 0 && l.mob.filter(Boolean).length * 2 >= n; }, inteiro = l => !l.ex || !num(l.plano) || soma(l.ex.map(x => feitas(x).length)) * 2 >= l.plano;
 const idas = logs => mFreq(logs, () => { const dias = new Map(); for (const l of [...logs].sort(recente).reverse()) { if (!dias.has(l.d)) dias.set(l.d, []); dias.get(l.d).push(l); } const contam = logs.filter(conta).sort(recente).reverse(); return { dias, contam, foi: new Set(contam.map(l => l.d)), desde: contam.length ? contam.map(l => l.d).sort()[0] : null }; });
 const MES = m => T.data2(`2026-${String(m).padStart(2, "0")}-01`).toLocaleDateString("pt-BR", { month: "long" });
 const nomeFicha = (id, e) => [...T.data.FICHAS, ...(e.fichas || []), ...(e.ficha ? [e.ficha] : [])].find(f => f.id === id)?.nome || "Outra ficha";
@@ -319,11 +321,15 @@ const Hi = T.hist = {
     // Semanas para trás a partir de `ini`: fica de fora a que é anterior ao começo e a que ele avisou que não viria
     const vale = s => desde && s >= segunda(desde) && (noDia(s) > 0 || !Array.from({ length: 7 }, (_, i) => somaDias(s, i)).some(fora));
     const doze = Array.from({ length: 12 }, (_, i) => somaDias(seg, -7 * (i + (feitos >= 2 ? 0 : 1)))).filter(vale), quatro = Array.from({ length: 4 }, (_, i) => somaDias(seg, -7 * (i + 1))).filter(vale);
-    const porTreino = {}; for (const t of [...Object.keys(R.fichaAtual(e).TREINOS), "P", "L", ...tudo.map(l => l.t)]) porTreino[t] ||= { n: 0, ultima: null, ha: null }; for (const l of tudo) { const p = porTreino[l.t]; p.n++; if (!p.ultima || l.d > p.ultima) { p.ultima = l.d; p.ha = Math.max(0, T.dias(l.d, hoje)); } }
+    const porTreino = {}; for (const t of [...Object.keys(R.fichaAtual(e).TREINOS), "P", "L", ...tudo.map(l => l.t)]) porTreino[t] ||= { n: 0, ultima: null, ha: null, min: null }; for (const l of tudo) { const p = porTreino[l.t]; p.n++; if (!p.ultima || l.d > p.ultima) { p.ultima = l.d; p.ha = Math.max(0, T.dias(l.d, hoje)); } }
+    for (const t in porTreino) { const m = tudo.filter(l => l.t === t && !l.marcado && inteiro(l)).map(minutos).filter(num); if (m.length) porTreino[t].min = Math.round(media(m)); }
+    // Dias de cada atividade, no mês (p = "2026-12-") ou desde o começo (p = "")
+    const dm = new Set([...Object.keys(e.mobDias || {}), ...logs.filter(fezMob).map(l => l.d)]), diasDe = (f, p) => new Set(tudo.filter(l => f(l) && l.d.startsWith(p)).map(l => l.d)).size;
+    const tipos = (p = "") => ({ musculacao: diasDe(l => !ehCorrida(l.t), p), corrida: diasDe(l => l.t === "P", p), leve: diasDe(l => l.t === "L", p), mobilidade: [...dm].filter(d => d.startsWith(p)).length, ativos: new Set([...tudo.map(l => l.d), ...dm].filter(d => d.startsWith(p))).size });
     const total = contam.length, prox = MARCOS.find(m => m > total) ?? (Math.floor(total / 500) + 1) * 500, feitosM = MARCOS.filter(m => m <= total), p = periodos(logs), min = logs.map(minutos).filter(num), mf = forca(logs).map(minutos).filter(num);
-    return { semana: { feitos, meta, alem: Math.max(0, feitos - meta), dias: semana.map(d => ({ d, ts: ts(d), hoje: d === hoje, futuro: d > hoje })) },
+    return { tipos, semana: { feitos, meta, alem: Math.max(0, feitos - meta), dias: semana.map(d => ({ d, ts: ts(d), hoje: d === hoje, futuro: d > hoje })) },
       mes: { n: noMes(ano, mes), anterior: noMes(ya, ma), nome: MES(mes), nomeAnterior: MES(ma) },
-      mesDias(a, m) { const p = `${a}-${String(m).padStart(2, "0")}-`, q = new Date(a, m, 0).getDate(); return { nome: MES(m), ano: a, n: noMes(a, m), vazios: (new Date(a, m - 1, 1).getDay() + 6) % 7, dias: Array.from({ length: q }, (_, i) => { const d = p + String(i + 1).padStart(2, "0"); return { d, dia: i + 1, ts: ts(d), ids: (dias.get(d) || []).map(l => l.id), marcado: (dias.get(d) || []).some(l => l.marcado), hoje: d === hoje, futuro: d > hoje, fora: fora(d) }; }) }; },
+      mesDias(a, m) { const p = `${a}-${String(m).padStart(2, "0")}-`, q = new Date(a, m, 0).getDate(); return { nome: MES(m), ano: a, n: noMes(a, m), tipos: tipos(p), vazios: (new Date(a, m - 1, 1).getDay() + 6) % 7, dias: Array.from({ length: q }, (_, i) => { const d = p + String(i + 1).padStart(2, "0"); return { d, dia: i + 1, ts: ts(d), ids: (dias.get(d) || []).map(l => l.id), marcado: (dias.get(d) || []).some(l => l.marcado), hoje: d === hoje, futuro: d > hoje, fora: fora(d), mob: dm.has(d) }; }) }; },
       semanasAtivas: { n: doze.filter(s => noDia(s) >= 2).length, de: doze.length }, media4: quatro.length ? Math.round(media(quatro.map(s => noDia(s))) * 10) / 10 : null, total, desde, porTreino,
       tempoTotal: soma(min), medianaMin: mf.length ? Math.round(mediana(mf)) : null, km: Math.round(soma(logs.map(l => l.run?.km || 0)) * 10) / 10,
       marcos: { proximo: prox, falta: prox - total, feitos: feitosM, datas: Object.fromEntries(feitosM.map(m => [m, contam[m - 1].d])) }, voltas: { n: Math.max(0, p.length - 1), periodos: p } }; },
@@ -350,7 +356,7 @@ const Hi = T.hist = {
 // Duas chaves: o estado, pequeno, é gravado a cada toque; o histórico, que cresce por anos, só quando muda.
 // "meutreino.v1" é o nome antigo e continua, porque js/plataforma.js olha para ela. "antes" guarda a v1 como estava, até faltar espaço
 const CHAVE = "meutreino.v1", HIST = "meutreino.log", ANTES = "meutreino.v1.antes";
-const PADRAO = () => ({ v: 2, kg: {}, wk: 1, tot: 0, tot0: 0, nv: 2, cur: null, upd: 0, meta: 5, passo: {}, troca: {}, ficha: null, fichas: [], fora: [], visto: {}, comecou: false, novo: false, sexo: null, corre: null, peso: null, semana: null, habito: [], marcados: {} });
+const PADRAO = () => ({ v: 2, kg: {}, wk: 1, tot: 0, tot0: 0, nv: 2, cur: null, upd: 0, meta: 5, passo: {}, troca: {}, ficha: null, fichas: [], fora: [], visto: {}, comecou: false, novo: false, sexo: null, corre: null, peso: null, semana: null, habito: [], marcados: {}, mobDias: {} });
 const estado = PADRAO(), guarda = { log: {}, med: {} }, ouvintes = new Set();
 let lista = null, iniciado = false, sit = "salvo", sujo = false; // sujo = o histórico mudou e ainda não foi gravado
 
@@ -370,7 +376,7 @@ const arrumaCur = c => { if (!c?.id || !c.t || !(ehCorrida(c.t) ? c.run : Array.
 // Estado de qualquer versão → v2, sem campo estranho nem número impossível. Troca por posição (opt) sai: as posições mudaram
 const limpa = bruto => { const e = copia(objeto(bruto)), tot = Math.max(0, entre(e.tot, 0, 1e6, 0)); delete e.opt;
   return { ...PADRAO(), ...e, v: 2, kg: numeros(e.kg), wk: entre(e.wk, 1, 16, 1), tot, tot0: entre(e.tot0, 0, tot, 0), nv: entre(e.nv, 0, 3, 2), upd: num(e.upd) ? e.upd : 0, meta: entre(e.meta, 2, 6, 5), novo: e.novo === true, sexo: e.sexo === "m" || e.sexo === "h" ? e.sexo : null, corre: typeof e.corre === "boolean" ? e.corre : null,
-    passo: Object.fromEntries(Object.entries(numeros(e.passo)).filter(x => x[1] > 0)), troca: objeto(e.troca), ficha: fichaBoa(e.ficha), fichas: (Array.isArray(e.fichas) ? e.fichas : []).filter(f => f?.id && f.nome), fora: (Array.isArray(e.fora) ? e.fora : []).filter(f => ehData(f?.de) && ehData(f?.ate)), visto: objeto(e.visto), semana: ehData(e.semana?.ini) && Array.isArray(e.semana.dias) ? { ini: e.semana.ini, dias: e.semana.dias.filter(ehData), fixo: porDia(e.semana.fixo) } : null, marcados: porDia(e.marcados), habito: Array.isArray(e.habito) ? [...new Set(e.habito.filter(n => Number.isInteger(n) && n >= 0 && n <= 6))] : [], comecou: !!e.comecou, peso: num(e.peso) && e.peso > 0 ? e.peso : null }; };
+    passo: Object.fromEntries(Object.entries(numeros(e.passo)).filter(x => x[1] > 0)), troca: objeto(e.troca), mobDias: Object.fromEntries(Object.keys(objeto(e.mobDias)).filter(ehData).map(d => [d, true])), ficha: fichaBoa(e.ficha), fichas: (Array.isArray(e.fichas) ? e.fichas : []).filter(f => f?.id && f.nome), fora: (Array.isArray(e.fora) ? e.fora : []).filter(f => ehData(f?.de) && ehData(f?.ate)), visto: objeto(e.visto), semana: ehData(e.semana?.ini) && Array.isArray(e.semana.dias) ? { ini: e.semana.ini, dias: e.semana.dias.filter(ehData), fixo: porDia(e.semana.fixo) } : null, marcados: porDia(e.marcados), habito: Array.isArray(e.habito) ? [...new Set(e.habito.filter(n => Number.isInteger(n) && n >= 0 && n <= 6))] : [], comecou: !!e.comecou, peso: num(e.peso) && e.peso > 0 ? e.peso : null }; };
 const poe = novo => { for (const k in estado) if (!(k in novo)) delete estado[k]; Object.assign(estado, novo); }; // sem trocar o objeto, porque as telas podem estar com ele na mão
 const registros = (x, serve) => Object.fromEntries(Object.entries(objeto(x)).filter(([, v]) => v && typeof v === "object" && serve(v)));
 const logBom = l => !!l.id && !!l.t && ehData(l.d) && (!l.ex || (Array.isArray(l.ex) && l.ex.every(x => x?.n && Array.isArray(x.sets)))), medBoa = m => ehData(m.d);
@@ -444,6 +450,8 @@ T.store = {
   folgaHoje(outro, hoje = T.hoje()) { const x = R.semHoje(estado, T.store.logs(), hoje); const fx = { ...(estado.semana?.ini === segunda(hoje) && estado.semana.fixo) }; if (outro && fx[hoje]) fx[outro] = fx[hoje]; T.store.planeja([...x.dias, ...(outro ? [outro] : [])], hoje, false, fx); },
   // "Neste dia eu já treinei": t = treino, ou null para tirar. Só vale para dias que já passaram
   marca(d, t, hoje = T.hoje()) { if (!ehData(d) || d >= hoje) return; if (t) estado.marcados[d] = t; else delete estado.marcados[d]; mudou(); },
+  // Dia em que fez a mobilidade, mesmo sem treinar depois
+  poeMob(d = T.hoje(), sim = true) { if (!ehData(d) || !!estado.mobDias[d] === sim) return; if (sim) estado.mobDias[d] = true; else delete estado.mobDias[d]; mudou(); },
   poeMeta(n) { estado.meta = entre(n, 2, 6, estado.meta); mudou(); },
   aceitaVolta(v) { R.aceitaVolta(estado, v); mudou(); },
   aceitaCorrida(v) { R.aceitaCorrida(estado, v); mudou(); },
@@ -470,6 +478,6 @@ T.store = {
   ouve(fn) { ouvintes.add(fn); return () => ouvintes.delete(fn); },
   situacao: () => sit,
   // Tudo que altera algo. js/plataforma.js envolve cada uma para marcar avisos e guardar a cópia nativa
-  ESCRITAS: ["muda", "grava", "apagaLog", "mudaLog", "gravaMed", "apagaMed", "comeca", "poeMeta", "planeja", "folgaHoje", "marca", "aceitaVolta", "aceitaCorrida", "pulaLeve", "escolhe", "poePasso", "marcaFora", "tiraFora", "vi", "novaFicha", "fichaPadrao"],
+  ESCRITAS: ["muda", "grava", "apagaLog", "mudaLog", "gravaMed", "apagaMed", "comeca", "poeMeta", "planeja", "folgaHoje", "marca", "aceitaVolta", "aceitaCorrida", "pulaLeve", "escolhe", "poePasso", "marcaFora", "tiraFora", "vi", "novaFicha", "fichaPadrao", "poeMob"],
 };
 }

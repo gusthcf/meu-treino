@@ -97,3 +97,7 @@
 /* Ao abrir, a linha se revela uma vez: a janela anda para a direita e o conteúdo volta o mesmo tanto */
 .gf-abre .gf-r{animation:gf-janela 600ms var(--entra-sai) both}.gf-abre .gf-r>div{animation:gf-dentro 600ms var(--entra-sai) both}
 @keyframes gf-janela{from{transform:translateX(-100%)}}@keyframes gf-dentro{from{transform:translateX(100%)}}
+/* dias de cada atividade, embaixo do calendário */
+.ev-tipos{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px;margin-top:20px}.ev-tipos li{display:grid;line-height:1.2;font-size:16px;font-weight:600}.ev-tipos b{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.05}.ev-tipos .fraco{font-size:15px;font-weight:500}
+.ev-dia.mob{background:var(--ctl);color:var(--tinta)}
+.ev-cada{margin-top:8px}.ev-cada .li>.cresce>b,.ev-cada .li>.cresce>.fraco{display:block;line-height:1.2}.ev-med{white-space:nowrap;font-size:16px}.ev-med b{font-size:22px}
