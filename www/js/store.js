@@ -205,15 +205,17 @@ const R = T.regras = {
   // ---- sessões
   entrada(def, s, v, e, logs = [], agora = Date.now(), fase) { const f = fase || R.fase(e, logs, agora), n = def[0][v], q = R.dica(n, def, v, e, logs, agora, f);
     return { s, v, n, def: copia(def), desc: R.descanso(def, v) + (q.maisDescanso || 0), sets: q.alvos.map(reps => ({ kg: q.kg, reps, ok: false })), prep: R.preparo(def, v, q.kg, e, logs, agora), sobra: null, dor: null, sep: false }; },
-  nova(t, e, logs = [], agora = Date.now()) { const base = { id: agora.toString(36) + "-" + Math.random().toString(36).slice(2, 8), t, d: T.hoje(new Date(agora)), ini: agora, fim: null };
+  // O treino t da ficha em uso; com casa, a versão sem aparelhos
+  treino(t, e, casa) { const F = R.fichaAtual(e).TREINOS[t]; return casa && T.data.emCasa(F) || F; },
+  nova(t, e, logs = [], agora = Date.now(), casa = false) { const base = { id: agora.toString(36) + "-" + Math.random().toString(36).slice(2, 8), t, d: T.hoje(new Date(agora)), ini: agora, fim: null };
     if (ehCorrida(t)) { const wk = R.voltaCorrida(e, logs, agora)?.wk ?? e.wk; return { ...base, sem: wk, run: { wk, titulo: T.data.corrida(t, wk).titulo, sec: 0, km: 0, i: 0, base: null, pausa: null } }; }
     const f = R.fase(e, logs, agora), fi = R.fichaAtual(e), { faltam, txt, ...fase } = f;
-    return { ...base, sem: f.semana, ficha: fi.id, fase, mob: T.data.mob(t).map(() => false), ex: fi.TREINOS[t].ex.map((def, i) => R.entrada(def, t + i, R.escolhido(t, def, e), e, logs, agora, f)) }; },
-  // Minutos previstos, com a mobilidade: do horário calmo ao cheio
-  duracao(t, e, logs) { const f = R.fase(e, logs), fi = R.fichaAtual(e), l = fi.TREINOS[t].ex.map(def => { const v = R.escolhido(t, def, e), n = def[0][v], x = logs && historico(n, logs).at(-1), kg = x ? trabalho(n, x.sets).kg : null; return { b: def[4], q: R.series(def, f), s: R.dose(def, v).lado ? 80 : 45, d: R.descanso(def, v), p: [0, 65, 155][R.preparo(def, v, kg, e, logs).length] }; });
-    const conta = (junto, cheio) => { let s = 360; l.forEach((x, i) => { s += x.p + x.q * x.s; const y = l[i + 1], so = !(junto && x.b);
-      if (so) s += (x.q - 1) * x.d + (cheio ? 120 : 75); else if (x.b === 1 && y) { const r = Math.max(x.q, y.q); s += (r - 1) * y.d + r * 15 + (cheio ? 150 : 100); } }); return Math.round(s / 60); };
-    const iguais = forca(logs || []).filter(x => x.t === t && x.fase?.s === f.s && x.ficha === fi.id && x.fim && x.ini).map(x => (x.fim - x.ini) / 6e4).filter(m => m >= 10 && m <= 180).slice(0, 8);
+    const F = R.treino(t, e, casa); return { ...base, sem: f.semana, ficha: fi.id, ...(F.casa ? { casa: true } : {}), fase, mob: [], ex: F.ex.map((def, i) => R.entrada(def, t + i, R.escolhido(t, def, e), e, logs, agora, f)) }; },
+  // Minutos previstos, sem a mobilidade, que é à parte: do horário calmo ao cheio. Em casa não há fila nem troca de aparelho
+  duracao(t, e, logs, casa = false) { const f = R.fase(e, logs), fi = R.fichaAtual(e), l = R.treino(t, e, casa).ex.map(def => { const v = R.escolhido(t, def, e), n = def[0][v], x = logs && historico(n, logs).at(-1), kg = x ? trabalho(n, x.sets).kg : null; return { b: def[4], q: R.series(def, f), s: R.dose(def, v).lado ? 80 : 45, d: R.descanso(def, v), p: [0, 65, 155][R.preparo(def, v, kg, e, logs).length] }; });
+    const conta = (junto, cheio) => { let s = 60; l.forEach((x, i) => { s += x.p + x.q * x.s; const y = l[i + 1], so = !(junto && x.b);
+      if (so) s += (x.q - 1) * x.d + (casa ? cheio ? 60 : 30 : cheio ? 120 : 75); else if (x.b === 1 && y) { const r = Math.max(x.q, y.q); s += (r - 1) * y.d + r * 15 + (casa ? cheio ? 70 : 40 : cheio ? 150 : 100); } }); return Math.round(s / 60); };
+    const iguais = forca(logs || []).filter(x => x.t === t && x.fase?.s === f.s && x.ficha === fi.id && !!x.casa === !!casa && x.fim && x.ini).map(x => (x.fim - x.ini) / 6e4).filter(m => m >= 10 && m <= 180).slice(0, 8);
     return { lo: conta(true, false), hi: conta(true, true), series: soma(l.map(x => x.q)), real: iguais.length >= 4 ? Math.round(mediana(iguais)) : null, sep: { lo: conta(false, false), hi: conta(false, true) } }; },
   // ---- a semana. e.semana = { ini: segunda, dias: ["2026-12-23", ...] }: os dias em que a pessoa disse que vai
   // Distribui os treinos nos dias livres. Testa todas as combinações e fica com a que cobre melhor o corpo, traz o que está há mais tempo parado,
@@ -322,7 +324,7 @@ const Hi = T.hist = {
     const vale = s => desde && s >= segunda(desde) && (noDia(s) > 0 || !Array.from({ length: 7 }, (_, i) => somaDias(s, i)).some(fora));
     const doze = Array.from({ length: 12 }, (_, i) => somaDias(seg, -7 * (i + (feitos >= 2 ? 0 : 1)))).filter(vale), quatro = Array.from({ length: 4 }, (_, i) => somaDias(seg, -7 * (i + 1))).filter(vale);
     const porTreino = {}; for (const t of [...Object.keys(R.fichaAtual(e).TREINOS), "P", "L", ...tudo.map(l => l.t)]) porTreino[t] ||= { n: 0, ultima: null, ha: null, min: null }; for (const l of tudo) { const p = porTreino[l.t]; p.n++; if (!p.ultima || l.d > p.ultima) { p.ultima = l.d; p.ha = Math.max(0, T.dias(l.d, hoje)); } }
-    for (const t in porTreino) { const m = tudo.filter(l => l.t === t && !l.marcado && inteiro(l)).map(minutos).filter(num); if (m.length) porTreino[t].min = Math.round(media(m)); }
+    for (const t in porTreino) { const m = tudo.filter(l => l.t === t && !l.marcado && !l.casa && inteiro(l)).map(minutos).filter(num); if (m.length) porTreino[t].min = Math.round(media(m)); }
     // Dias de cada atividade, no mês (p = "2026-12-") ou desde o começo (p = "")
     const dm = new Set([...Object.keys(e.mobDias || {}), ...logs.filter(fezMob).map(l => l.d)]), diasDe = (f, p) => new Set(tudo.filter(l => f(l) && l.d.startsWith(p)).map(l => l.d)).size;
     const tipos = (p = "") => ({ musculacao: diasDe(l => !ehCorrida(l.t), p), corrida: diasDe(l => l.t === "P", p), leve: diasDe(l => l.t === "L", p), mobilidade: [...dm].filter(d => d.startsWith(p)).length, ativos: new Set([...tudo.map(l => l.d), ...dm].filter(d => d.startsWith(p))).size });
@@ -372,7 +374,7 @@ const arrumaCur = c => { if (!c?.id || !c.t || !(ehCorrida(c.t) ? c.run : Array.
   const def = x => { const d = [...(F[c.t]?.ex || []), ...Object.values(F).flatMap(t => t.ex)].find(d => d[0].includes(x.n)); if (!d) return [[x.n], x.sets.length, "8–12", 75, 0, 0]; const y = copia(d); y[4] = 0; return y; };
   c.ex = c.ex.filter(x => x?.n && Array.isArray(x.sets) && x.sets.length); if (!c.ex.length) return null;
   c.ex = c.ex.map(x => { const d = x.def || def(x), v = Math.max(0, d[0].indexOf(x.n)); return { prep: [], sobra: null, dor: null, sep: false, ...x, v, def: d, desc: x.desc ?? R.descanso(d, v) }; });
-  const antiga = !c.fase; c.mob = T.data.mob(c.t).map((_, i) => !!c.mob?.[i]); if (antiga) { delete c.desc; delete c.foco; } return { ...c, fase }; };
+  const antiga = !c.fase; c.mob = c.mob?.length ? T.data.mob(c.t).map((_, i) => !!c.mob[i]) : []; if (antiga) { delete c.desc; delete c.foco; } return { ...c, fase }; };
 // Estado de qualquer versão → v2, sem campo estranho nem número impossível. Troca por posição (opt) sai: as posições mudaram
 const limpa = bruto => { const e = copia(objeto(bruto)), tot = Math.max(0, entre(e.tot, 0, 1e6, 0)); delete e.opt;
   return { ...PADRAO(), ...e, v: 2, kg: numeros(e.kg), wk: entre(e.wk, 1, 16, 1), tot, tot0: entre(e.tot0, 0, tot, 0), nv: entre(e.nv, 0, 3, 2), upd: num(e.upd) ? e.upd : 0, meta: entre(e.meta, 2, 6, 5), novo: e.novo === true, sexo: e.sexo === "m" || e.sexo === "h" ? e.sexo : null, corre: typeof e.corre === "boolean" ? e.corre : null,
@@ -400,7 +402,7 @@ const rele = () => { const x = le(CHAVE); if (!x) { if (estado.upd) { sujo = tru
 // Versão de histórico: só o que foi feito
 const compacta = (s, fim) => { const l = { id: s.id, t: s.t, d: s.d, ini: s.ini, fim, sem: s.sem };
   if (s.run) { const { i, base, pausa, ...run } = s.run; l.run = run; }
-  if (s.ex) { if (s.ficha) l.ficha = s.ficha; if (s.fase) l.fase = s.fase; l.mob = s.mob; l.plano = s.plano ?? soma(s.ex.map(x => x.sets.length));
+  if (s.ex) { if (s.ficha) l.ficha = s.ficha; if (s.casa) l.casa = true; if (s.fase) l.fase = s.fase; l.mob = s.mob; l.plano = s.plano ?? soma(s.ex.map(x => x.sets.length));
     l.ex = s.ex.map(x => { const y = { s: x.s, v: x.v, n: x.n, sets: feitas(x).map(z => ({ kg: z.kg ?? null, reps: z.reps ?? null, ok: true })) }, prep = (x.prep || []).filter(z => z.ok).map(({ tipo, kg, reps }) => ({ tipo, kg, reps, ok: true })), faixa = x.faixa ?? (x.def ? R.dose(x.def, x.v).txt : null);
       if (faixa) y.faixa = faixa; if (prep.length) y.prep = prep; if (x.sobra != null) y.sobra = x.sobra; if (x.dor) y.dor = x.dor; if (x.sep) y.sep = true; return y; }).filter(x => x.sets.length); }
   return copia(l); };

@@ -40,6 +40,23 @@ poe("Abdômen", [], "corpo", "Elevação de joelhos na paralela", { topo: ["Des�
 poe("Abdômen", [], "corpo", "Roda abdominal", { topo: ["Role um pouco mais longe", "Desça em 3 segundos", "Pare 2 segundos no ponto mais longe"] });
 poe("Abdômen", [], "corpo", "Prancha", { tempo, topo: ["Passe para a roda abdominal"] }); poe("Abdômen", [], "corpo", "Prancha lateral", { tempo, lado, topo: ["Faça com a perna de cima elevada", "Passe para a elevação de joelhos na paralela"] });
 poe("Abdômen", [], "corpo", "Dead bug", { lado, topo: ["Desça mais devagar, em 3 segundos", "Segure um halter leve em cada mão"] }); poe("Abdômen", [], "polia", "Pallof press", { lado });
+// ---------- Em casa: peso do corpo, mochila com carga, sacolas, cadeira, sofá, toalha e um degrau ----------
+// casa = não precisa de academia. A carga da mochila pode ser anotada; sem anotar, o app acompanha pelas repetições
+const casa = true, MAIS = "Ponha mais peso na mochila", SACO = "Ponha mais peso nas sacolas";
+poe("Peito", ["Tríceps"], "corpo", "Flexão com as mãos no sofá", { comp, casa, topo: ["Desça em 3 segundos", "Passe para a flexão de braço"] });
+poe("Peito", ["Tríceps"], "corpo", "Flexão de braço", { comp, casa, topo: ["Desça em 3 segundos", "Passe para a flexão com os pés na cadeira"] });
+poe("Peito", ["Tríceps"], "corpo", "Flexão com os pés na cadeira", { comp, casa, topo: ["Desça em 3 segundos", "Pare 2 segundos embaixo"] });
+poe("Tríceps", ["Peito"], "corpo", "Flexão fechada", { comp, casa, topo: ["Desça em 3 segundos", "Pare 2 segundos embaixo"] });
+poe("Costas", ["Bíceps", "Posterior de ombro"], "corpo", "Remada com mochila", { comp, casa, lado, topo: [MAIS] }); poe("Costas", ["Peito"], "corpo", "Pullover com mochila", { comp, casa, topo: [MAIS] });
+poe("Ombro lateral", ["Tríceps"], "corpo", "Desenvolvimento com mochila", { comp, casa, topo: [MAIS] }); poe("Ombro lateral", [], "corpo", "Elevação lateral com sacolas", { casa, topo: [SACO] }); poe("Posterior de ombro", [], "corpo", "Crucifixo inverso com sacolas", { casa, topo: [SACO] });
+poe("Bíceps", [], "corpo", "Rosca com mochila", { casa, topo: [MAIS] });
+poe("Quadríceps", ["Glúteo"], "corpo", "Agachamento com mochila", { comp, casa, topo: ["Desça em 3 segundos", MAIS] }); poe("Quadríceps", ["Glúteo"], "corpo", "Agachamento búlgaro na cadeira", { comp, casa, lado, topo: ["Desça em 3 segundos", MAIS] });
+poe("Quadríceps", ["Glúteo"], "corpo", "Cadeirinha na parede", { casa, tempo, topo: ["Segure a mochila no colo"] });
+poe("Posterior de coxa", ["Glúteo", "Lombar"], "corpo", "Stiff com mochila", { comp, casa, topo: [MAIS] }); poe("Posterior de coxa", ["Glúteo"], "corpo", "Flexora com toalha no chão", { casa, topo: ["Volte em 3 segundos", "Faça com uma perna de cada vez"] });
+poe("Glúteo", ["Posterior de coxa"], "corpo", "Ponte de glúteo com uma perna", { comp, casa, lado, topo: ["Segure 2 segundos em cima", "Apoie a mochila no quadril"] });
+poe("Panturrilha", [], "corpo", "Panturrilha no degrau", { casa, lado, topo: ["Segure 2 segundos em cima", "Use a mochila nas costas"] });
+poe("Abdômen", [], "corpo", "Abdominal reverso no chão", { casa, topo: ["Desça em 3 segundos", "Estique mais as pernas"] });
+for (const n of ["Y no solo", "Ponte de glúteo no solo", "Abdução deitada de lado", "Superman no solo", "Prancha", "Prancha lateral", "Dead bug"]) EX[n].casa = true;
 const EX_ANTIGO = {};
 const GRUPOS = ["Peito", "Costas", "Trapézio inferior", "Ombro lateral", "Posterior de ombro", "Bíceps", "Tríceps", "Quadríceps", "Posterior de coxa", "Glúteo", "Glúteo médio", "Panturrilha", "Lombar", "Abdômen"];
 
@@ -125,6 +142,32 @@ const FICHAS = [{ id: "2026-12", nome: "Ficha inicial", desde: "2026-12-23", TRE
 // A ficha que vem com o app para esta pessoa
 const padrao = (e = T.store?.estado) => { const l = FICHAS.filter(f => (f.sexo === "m") === (e?.sexo === "m")); return l.find(f => f.dias && (e?.meta || 5) <= f.dias) || l.filter(f => !f.dias).at(-1); };
 
+// ---------- O mesmo treino, em casa ----------
+// Cada exercício da ficha vira um que trabalha o mesmo músculo sem aparelho. Serve para qualquer ficha, também as montadas pela pessoa.
+// Faixas mais altas: com menos peso, é chegar perto do limite que faz o músculo crescer. [nomes, doses, descanso]
+const REP = "10–20", LADO = "10–20/lado", FL = "8–20", CASA = {
+  flexao: [["Flexão de braço", "Flexão com as mãos no sofá", "Flexão com os pés na cadeira"], FL, 90], flexaoPe: [["Flexão com os pés na cadeira", "Flexão de braço", "Flexão com as mãos no sofá"], FL, 90], flexaoSofa: [["Flexão com as mãos no sofá", "Flexão de braço", "Flexão com os pés na cadeira"], FL, 75],
+  fechada: [["Flexão fechada", "Flexão com as mãos no sofá"], FL, 75], remada: [["Remada com mochila", "Pullover com mochila"], [LADO, REP], 60], pullover: [["Pullover com mochila", "Remada com mochila"], [REP, LADO], 75],
+  desenv: [["Desenvolvimento com mochila", "Elevação lateral com sacolas"], [REP, "12–25"], 75], lateral: [["Elevação lateral com sacolas", "Desenvolvimento com mochila"], ["12–25", REP], 60], inverso: [["Crucifixo inverso com sacolas", "Y no solo"], ["12–25", "10–15"], 60], y: [["Y no solo", "Crucifixo inverso com sacolas"], ["10–15", "12–25"], 60], rosca: [["Rosca com mochila"], REP, 60],
+  agacha: [["Agachamento com mochila", "Agachamento búlgaro na cadeira", "Cadeirinha na parede"], ["12–25", LADO, "30–60 s"], 90], bulgaro: [["Agachamento búlgaro na cadeira", "Agachamento com mochila", "Cadeirinha na parede"], [LADO, "12–25", "30–60 s"], 75], parede: [["Cadeirinha na parede", "Agachamento com mochila"], ["30–60 s", "12–25"], 60],
+  stiff: [["Stiff com mochila", "Flexora com toalha no chão"], ["12–25", "8–15"], 90], toalha: [["Flexora com toalha no chão", "Stiff com mochila"], ["8–15", "12–25"], 75], ponte: [["Ponte de glúteo com uma perna", "Ponte de glúteo no solo"], [LADO, "15–25"], 60], abdu: [["Abdução deitada de lado"], "12–20/lado", 45],
+  pant: [["Panturrilha no degrau"], "12–25/lado", 45], lombar: [["Superman no solo", "Stiff com mochila"], ["10–15", "12–25"], 60], reverso: [["Abdominal reverso no chão", "Dead bug"], [REP, "8–12/lado"], 60], prancha: [["Prancha", "Dead bug"], ["30–45 s", "8–12/lado"], 60], pranchaL: [["Prancha lateral", "Dead bug"], ["20–30 s/lado", "8–12/lado"], 45], bug: [["Dead bug", "Prancha"], ["8–12/lado", "30–45 s"], 60] };
+// Do mais parecido para o menos: se o primeiro já está no treino, vale o seguinte
+const paraCasa = (n, ela) => { const x = EX[n] || {}; switch (x.grupo) {
+  case "Peito": return !x.comp ? ["flexaoSofa", "flexaoPe", "flexao"] : ela ? ["flexaoSofa", "flexao"] : /inclinado|pés/.test(n) ? ["flexaoPe", "flexao", "flexaoSofa"] : ["flexao", "flexaoSofa"];
+  case "Costas": return /Remada|Cavalinho/.test(n) ? ["remada", "pullover"] : ["pullover", "remada"]; case "Trapézio inferior": return ["y", "inverso"]; case "Posterior de ombro": return ["inverso", "y"];
+  case "Ombro lateral": return x.comp ? ["desenv", "lateral"] : ["lateral", "desenv"]; case "Bíceps": return ["rosca"]; case "Tríceps": return ["fechada"];
+  case "Quadríceps": return !x.comp ? ["parede", "bulgaro", "agacha"] : x.lado ? ["bulgaro", "agacha", "parede"] : ["agacha", "bulgaro", "parede"]; case "Posterior de coxa": return x.comp ? ["stiff", "toalha"] : ["toalha", "stiff"];
+  case "Glúteo": return ["ponte"]; case "Glúteo médio": return ["abdu"]; case "Panturrilha": return ["pant"]; case "Lombar": return ["lombar"];
+  case "Abdômen": return /Prancha lateral|Pallof/.test(n) ? ["pranchaL", "bug"] : /Prancha|Roda/.test(n) ? ["prancha", "bug"] : n === "Dead bug" ? ["bug", "prancha"] : ["reverso", "bug"]; } return []; };
+const prontos = new WeakMap();
+// Treino da ficha → a versão em casa, ou null se nada dele tem substituto. No lugar 6 de cada exercício vai o nome do que ele substitui
+const emCasa = F => { if (!F?.ex) return null; const ela = T.store?.estado?.sexo === "m", k = ela ? "m" : "h", g = prontos.get(F.ex) || {}; if (k in g) return g[k] && { ...g[k], nome: F.nome, sub: F.sub }; const usados = new Set(), l = [];
+  for (const d of F.ex) { const c = paraCasa(d[0][0], ela).find(c => !usados.has(CASA[c][0][0])); if (!c) { const y = l.at(-1); if (d[4] === 2 && y?.[4] === 1) y[4] = 0; l.solto = d[4] === 1; continue; } const [nomes, dose, desc] = CASA[c]; usados.add(nomes[0]); l.push([nomes, d[1], dose, desc, d[4] === 2 && l.solto ? 0 : d[4], 0, d[0][0]]); l.solto = false; }
+  g[k] = l.length ? { ...F, casa: true, ex: [...l] } : null; prontos.set(F.ex, g); return g[k]; };
+// O que separar antes de começar
+const material = nomes => { const t = nomes.join(" "), l = []; if (/mochila/i.test(t)) l.push("uma mochila com peso"); if (/sacolas/.test(t)) l.push("duas sacolas cheias e iguais"); if (/cadeira(?!inha)/.test(t) || /Remada com mochila/.test(t)) l.push("uma cadeira firme"); if (/sofá/.test(t)) l.push("o sofá"); if (/toalha/.test(t)) l.push("uma toalha"); if (/degrau/.test(t)) l.push("um degrau"); return l; };
+
 // ---------- Mobilidade ----------
 const m = (n, q, x, ...subs) => ({ n, q, x, subs: subs.map(([n, q, x]) => ({ n, q, x })) });
 const TORAX = m("Extensão torácica no rolo", "2 × 8", "Rolo na altura das escápulas, mãos na nuca.", ["Extensão no encosto da cadeira", "2 × 8", "Encosto na altura das escápulas."], ["Deitado sobre toalha enrolada", "60 s", "Toalha atravessada sob as escápulas."]);
@@ -136,7 +179,7 @@ const SERRATIL = m("Flexão na parede com avanço das escápulas", "12 repetiç�
 const PONTE = m("Ponte de glúteo no solo", "12 repetições", "Aperte o glúteo em cima, sem arquear a lombar."), ABRE = m("Abdução deitada de lado", "10 por lado", "Ponta do pé para a frente, sem rolar o quadril."), SENTA = m("Agachamento sem peso", "10 repetições", "Desça até onde o joelho não incomoda.");
 const MOB = [TORAX, GIRO, PEITO, ANJO, NUCA, SERRATIL], MOB_M = [GIRO, PONTE, ABRE, SENTA, PEITO, SERRATIL];
 // Para ela, o aquecimento segue o treino: glúteo e quadril antes de perna, ombro e alto das costas antes do superior
-const mob = t => { const e = T.store?.estado; if (e?.sexo !== "m") return !t ? MOB : [TORAX, GIRO, PEITO, ANJO, t === "A" || t === "C" ? SERRATIL : NUCA]; if (!t) return MOB_M;
+const mob = t => { const e = T.store?.estado; if (e?.sexo !== "m") return !t ? MOB : [TORAX, GIRO, PEITO, ANJO, t === "A" || t === "C" ? SERRATIL : NUCA]; if (!t) return MOB_M; if (t === "P" || t === "L") return [PONTE, ABRE, SENTA];
   const g = {}; for (const d of T.data.TREINOS[t]?.ex || []) { const x = EX[d[0][0]]?.grupo; g[x] = (g[x] || 0) + d[1]; } const perna = (g["Quadríceps"] || 0) + (g["Glúteo"] || 0) >= 3, cima = (g["Peito"] || 0) + (g["Costas"] || 0) >= 3; return perna ? [...(cima ? [GIRO] : []), PONTE, ABRE, SENTA] : [GIRO, PEITO, SERRATIL]; };
 
 // ---------- Ordem e corridas ----------
@@ -166,7 +209,7 @@ const FASES = ["Correr sem parar", "Base", "Velocidade", "Ritmo"];
 // Pergunta de primeiro uso. nv = nível da pausa, que define a retomada
 const NIVEIS = [{ nv: 3, txt: "Vou começar agora", novo: true }, { nv: 0, txt: "Estou treinando" }, { nv: 1, txt: "Parei há até 3 semanas" }, { nv: 2, txt: "Parei entre 3 semanas e 3 meses" }, { nv: 3, txt: "Parei há mais de 3 meses" }];
 
-T.data = { EX, EX_ANTIGO, GRUPOS, FICHAS, MOB, mob, CORRIDAS, LEVE, PACE, FASES, METAS_TESTE, NIVEIS,
+T.data = { EX, EX_ANTIGO, GRUPOS, FICHAS, MOB, mob, emCasa, material, CORRIDAS, LEVE, PACE, FASES, METAS_TESTE, NIVEIS,
   // Ficha em uso: a do usuário, se ele criou uma, senão a última do app
   padrao, get TREINOS() { return (T.store?.estado?.ficha || padrao()).TREINOS; },
   get ORDEM() { const t = T.data.TREINOS, c = T.regras.corre(T.store?.estado); return ORDEM.filter(x => x === "P" ? c : t[x]); },

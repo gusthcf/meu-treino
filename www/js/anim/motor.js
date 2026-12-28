@@ -435,9 +435,25 @@ const EQ = {
   // Toalha enrolada: tecido claro, com barra listrada e o caracol nas pontas
   toalha({ x = 0, raio = 3.4, larg = 24 }, X) { X.disco([x, raio, 0], [0, 0, 1], raio, larg * 2, { cor: "tecido" }); for (const s of [-1, 1]) { for (const z of [larg - 4, larg - 7]) X.disco([x, raio, s * z], [0, 0, 1], raio + .06, 1.4, { cor: "tenis" }); X.disco([x + .3, raio + .2, s * larg], [0, 0, 1], raio * .62, .5, { cor: "tenis" }); X.disco([x + .3, raio + .2, s * larg], [0, 0, 1], raio * .5, .8, { cor: "tecido" }); X.disco([x + .3, raio + .2, s * larg], [0, 0, 1], raio * .2, 1.1, { cor: "tenis" }); } X.caixa([x - raio * .8, .35, 0], [raio * 1.1, .35, larg - .4], 0, { cor: "tecido", r: .3 }); },
   // Parede: x é a face onde a pessoa encosta; frente = -1 quando a parede está à frente dela
+  // Mochila cheia. em: "maos" ou "maoD" (pendurada pela alça), "costas" (vestida), "entre" (as mãos dos lados, na direção dos braços), "deitada" (as mãos dos lados, atravessada)
+  mochila({ em = "maos", c = [0, 0], h = [8, 17, 13] }, X) {
+    const { J } = X, m = em === "maoD" ? J.maoD : mix3(J.maoD, J.maoE, .5), pend = em === "maos" || em === "maoD"; let o, U = [0, 1, 0], k = 1, H = h;
+    if (em === "costas") { const n = J.no(.62); U = uni(n.U); k = -1; o = soma(n.p, n.F, -(8.6 + h[0])); } else if (em === "entre") { U = uni(soma(m, mix3(J.ombroD, J.ombroE, .5), -1)); H = [8, 15, 11]; o = soma(m, U, 5); } else if (em === "deitada") { H = [11, 8.5, 16.5]; o = m; } else o = [m[0] + c[0], m[1] - 7 - h[1] + c[1], m[2]];
+    const g = Math.atan2(-U[0], U[1]) / RAD, F = [U[1], -U[0], 0], P = (f, u, z = 0) => [o[0] + F[0] * f + U[0] * u, o[1] + F[1] * f + U[1] * u, o[2] + z];
+    X.caixa(o, H, g, { cor: "mochila", r: 5 }); if (em === "deitada") { X.caixa(P(H[0] * .1, H[1] + .3), [H[0] * .62, 1.4, H[2] * .6], g, { cor: "mochila2", r: 1.3 }); return; }
+    X.caixa(P(k * (H[0] + .6), -H[1] * .3), [2.4, H[1] * .5, H[2] * .74], g, { cor: "mochila2", r: 2.2 });
+    if (pend) { const w = em === "maoD" ? 3.4 : 9, t = [m[0], m[1], 0], a = v => [t[0] + (em === "maoD" ? v * w : 0), t[1], m[2] + (em === "maoD" ? 0 : v * w)], b = v => [o[0] + (em === "maoD" ? v * 5 : 0), o[1] + h[1] - 1.5, o[2] + (em === "maoD" ? 0 : v * (w + 1))]; for (const v of [-1, 1]) X.tubo(a(v), b(v), 1.15, { cor: "mochila2" }); X.tubo(a(-1), a(1), 1.3, { cor: "mochila2" }); }
+    if (em === "costas") for (const s of [-1, 1]) { const n = J.no(.9), q = (f, u, z) => soma(soma(soma(n.p, n.F, f), n.U, u), n.S, z * s), l = [q(-10, 0, 9.5), q(-5.5, 5.2, 11), q(.5, 6.2, 12), q(6.6, 3.4, 12.6), q(11.2, -3, 13), q(13.6, -10, 14), q(11.4, -18, 17), q(3, -24, 17.6), q(-9, -25, 12)]; for (let i = 1; i < l.length; i++) X.tubo(l[i - 1], l[i], i < 6 ? 1.7 : 1, { cor: "mochila2" }); } },
+  // Sofá visto de lado: x é a beira do assento
+  sofa({ x = 0, y = 44 }, X) { X.caixa([x + 32, y / 2 + 1, 0], [32, y / 2 - 3, 46], 0, { cor: "detalhe", r: 4 }); X.caixa([x + 30, y - 5, 0], [31, 5.5, 45], 0, { cor: "tenis", r: 4.5 }); X.caixa([x + 70, y - 2, 0], [8, y - 4, 47], 0, { cor: "detalhe", r: 6 }); },
+  // Sacola cheia pendurada em cada mão
+  sacolas({ h = [12, 12, 5.5] }, X) { for (const l of ["D", "E"]) { const m = X.J["mao" + l], o = [m[0], m[1] - 15 - h[1], m[2]]; X.caixa(o, h, 0, { cor: "tecido", r: 3.4 }); for (const z of [-1, 1]) for (const v of [-1, 1]) X.tubo([m[0] + v * 3, m[1], m[2] + z * .8], [m[0] + v * 7, o[1] + h[1] - 1, m[2] + z * 3.6], .7, { cor: "tecido" }); } },
+  // Pano embaixo dos calcanhares: desliza junto
+  pano(_, X) { const { J } = X, a = J.tornozeloD, b = J.tornozeloE; X.caixa([(a[0] + b[0]) / 2 - 1, .35, 0], [13, .35, 22], 0, { cor: "tecido", r: .6 }); },
   parede({ x = -14, alt = 200, larg = 46, frente = 1 }, X) { X.caixa([x - 2 * frente, alt / 2, 0], [2, alt / 2, larg], 0, { cor: "parede", cam: -90, r: .6 }); },
   batente({ x = 0, z = 42, alt = 205 }, X) { X.caixa([x, alt / 2, z], [5, alt / 2, 4], 0, { cor: "equip", cam: 0, r: 1 }); X.caixa([x, alt / 2, z - 100], [5, alt / 2, 4], 0, { cor: "equip", cam: -40, r: 1 }); X.caixa([x, alt, z - 50], [5, 4, 54], 0, { cor: "equip", cam: -40, r: 1 }); },
-  cadeira({ x = 0, y = 45, enc = 42 }, X) { X.caixa([x, y - 2, 0], [20, 2, 20], 0, { cor: "estofado", cam: -4 }); for (const s of [-1, 1]) { X.tubo([x - 19, 2, s * 18], [x - 21, y + enc, s * 18], 1.8, { cam: s < 0 ? -30 : -3 }); X.tubo([x + 18, 2, s * 18], [x + 18, y - 3, s * 18], 1.8, { cam: s < 0 ? -30 : -3 }); } X.caixa([x - 21, y + enc - 9, 0], [1.8, 9, 19], 0, { cor: "estofado", cam: -5 }); },
+  // vira: encosto para a frente, com o assento virado para o boneco
+  cadeira({ x = 0, y = 45, enc = 42, vira }, X) { const k = vira ? -1 : 1; X.caixa([x, y - 2, 0], [20, 2, 20], 0, { cor: "estofado", cam: -4 }); for (const s of [-1, 1]) { X.tubo([x - 19 * k, 2, s * 18], [x - 21 * k, y + enc, s * 18], 1.8, { cam: s < 0 ? -30 : -3 }); X.tubo([x + 18 * k, 2, s * 18], [x + 18 * k, y - 3, s * 18], 1.8, { cam: s < 0 ? -30 : -3 }); } X.caixa([x - 21 * k, y + enc - 9, 0], [1.8, 9, 19], 0, { cor: "estofado", cam: -5 }); },
 };
 
 // ── Cores: só variáveis CSS ──

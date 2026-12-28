@@ -65,3 +65,6 @@ main[data-k=anda] .co-vento i{animation-duration:calc(var(--passo,1.5s)*var(--v)
 main[data-j=livre] .so-tre,main[data-j=trechos] .so-liv{display:none!important}
 .co-pe .bt.txt{margin-top:2px}.co-ctl.co-duas{grid-template-columns:1fr 1fr}
 .co-quando{margin-top:14px}.co-ritmo{min-height:24px;margin-top:12px;padding:0 4px;font-weight:600}
+/* Foco de hoje e a lista de dicas */
+.co-foco{display:flex;align-items:center;gap:10px;width:calc(100% + 8px);margin:0 -4px;padding:14px 12px 15px 18px;border-radius:var(--r-aviso);background:var(--ctl);text-align:left}.co-foco .cresce{display:grid;gap:3px;min-width:0}.co-foco b{font-size:20px;line-height:1.2}
+.co-fig{margin-top:18px}.co-gr{margin:22px 4px 0;font-size:23px;font-weight:800;letter-spacing:-.02em}.co-ds{display:grid;gap:18px;padding:12px 4px 4px}.co-ds b{font-size:19px}.co-ds p{margin-top:3px}.co-ds p+p{color:var(--fraca)}.co-ds em{margin-left:8px;font-style:normal;font-size:15px;font-weight:600;color:var(--fraca)}

@@ -32,3 +32,6 @@
 .hj-etapas{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;align-items:end;margin:20px 0 4px}.hj-etapas li{display:grid;gap:6px;text-align:center;font-size:15px}.hj-etapas i{display:block;border-radius:12px;background:var(--ctl)}.hj-etapas .ja i{background:var(--tinta)}.hj-etapas b{font-weight:600}.hj-etapas .ja b{font-weight:800}
 .hj-7{margin:18px 0 10px}
 @media (max-height:740px){.hj-vaga{margin:4px 24px 8px}.hj-pe{padding:8px 20px 0}.tela-hoje .bt:not(.txt){min-height:56px}}
+/* Mobilidade à parte e treino em casa */
+.hj-mob{display:flex;align-items:center;gap:7px;height:44px;margin:4px 0 -8px -2px;font-size:17px;font-weight:600;white-space:nowrap}.hj-mob span{margin-right:-4px}
+.hj-mp:has(.hj-mu+.hj-mu){grid-template-columns:1fr 1fr;gap:6px}.hj-mu{gap:7px;white-space:nowrap}.hj-sep{margin:12px 0 4px}

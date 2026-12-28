@@ -67,3 +67,4 @@
 @media (max-width:380px){.tr-prox{gap:12px;padding-right:8px}.tr-prox .mini{width:68px;height:68px}.tr-prox b:not(.g){font-size:18px}.tr-prox .cresce>span{font-size:15px}.tr-sobra p{font-size:16px;letter-spacing:-.01em}}
 /* quantas ainda dava: quatro respostas grandes, um toque só */
 .tr-sq{grid-template-columns:1fr 1fr}.tr-sq button{min-height:92px;align-content:center;padding:12px 16px}.tr-sq b{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.05}.tr-sq span{font-size:15px;line-height:1.2}.tr-sq .sim{background:var(--tinta);color:var(--sobre)}
+.mb-onde{flex:1;padding-left:6px;font-size:18px;font-weight:700}

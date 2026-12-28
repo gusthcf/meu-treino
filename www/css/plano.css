@@ -30,3 +30,4 @@
 .pl2-pq{padding:4px 4px 0}.pl2-pq h3{font-size:18px;font-weight:800;margin-top:16px}.pl2-pq p{margin-top:3px;line-height:1.38}
 .pl2-op{padding-top:16px;grid-template-columns:repeat(3,1fr)!important}.pl2-op button:last-child{grid-column:span 2}
 input[type=date]{min-width:0;font-variant-numeric:tabular-nums}
+.pl2-on{margin:18px 0 4px}

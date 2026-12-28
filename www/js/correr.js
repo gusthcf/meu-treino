@@ -76,12 +76,18 @@ const pronto = (c, wk) => { const m = modo(), nm = T.data.CORRIDAS[c.t].nome, lo
     '<div class="co-bloco">' + T.seg([["livre", "Livre"], ["trechos", "Com trechos"]], jeito(), "jeito", "Como vai ser a corrida") + '<p class="co-dica so-liv">O app conta o tempo. No fim, você anota os km.</p><p class="co-dica so-liv">Corra uns ' + plano.min + ' min. Cansou? Caminhe um pouco e volte.</p>' + (livre && plano.meta ? '<p class="co-dica so-liv">Esta semana tem teste de ' + kmTxt(segs.find(g => g.s === null).km) + '. Para fazer, escolha “Com trechos”.</p>' : "") + '<p class="co-dica so-tre">O app avisa a hora de caminhar e de correr.</p></div>' +
     '<div class="co-bloco so-tre">' + T.seg([["esteira", "Esteira"], ["rua", "Rua"]], m, "modo", "Onde você vai correr") + '<ul class="lista co-trechos">' + linhas(m) + '</ul><p class="fraco co-dica" data-d="modo">' + dicaModo(m) + "</p></div>" +
     '<div class="co-bloco so-tre"><h2 class="t-sec">Aviso de troca</h2>' + T.seg(SONS.filter(x => x[0] !== "voz" || comVoz()), som, "som", "Aviso de troca") + '<p class="fraco co-dica" data-d="som">' + dicaSom(som) + '</p>' + (comVoz() ? '<div class="co-qual" data-d="qual"' + (som === "voz" ? "" : " hidden") + ">" + T.seg(T.voz.VOZES, T.voz.qual(), "qualVoz", "Qual voz") + "</div>" : "") + "</div>" +
-    '<div class="co-bloco"><h2 class="t-sec">Antes de sair</h2><p>No trote leve, você deve conseguir falar frases inteiras.</p><p>Dor na canela, no joelho ou no pé que muda a passada: pare.</p>' + (c.t === "P" ? "<p>Sem condições de correr? Pedale 25 minutos leve.</p>" : "") + "</div>" +
+    '<div class="co-bloco"><h2 class="t-sec">Foco de hoje</h2><button class="co-foco tq" data-faz="dicas"><span class="cresce"><b>' + E(foco().t) + "</b><span>" + E(foco().x) + '</span></span>' + svg("vai", 22) + '</button></div>' +
+    '<div class="co-bloco"><h2 class="t-sec">Antes de sair</h2><p>Dor na canela, no joelho ou no pé que muda a passada: pare.</p>' + (c.t === "P" ? "<p>Sem condições de correr? Pedale 25 minutos leve.</p>" : "") + "</div>" +
     (hist.length ? '<div class="co-bloco"><h2 class="t-sec">Suas últimas corridas</h2><ul class="lista fina">' + hist.map(linhaHist).join("") + "</ul></div>" : "") +
     (c.t === "P" && prox ? '<p class="fraco co-bloco">Próximo teste de ' + kmTxt(prox.km) + ": semana " + prox.w + ", com meta de " + T.tempo(prox.seg) + ".</p>" : "") +
     '<div class="co-pe"><button class="bt" data-faz="comeca">' + svg("play", 22) + 'Começar corrida</button><button class="bt txt" data-faz="jaCorri">Já corri, só anotar</button></div></section>';
   pal = palco("Corrida"); };
 const palco = (anim, luz = 1) => T.palco(root.querySelector("[data-pl]"), { t: "P", anim, luz, vaga: root.querySelector(".co-vaga"), raiz: root });
+
+// ---------- como correr melhor: um foco por corrida, na ordem, e a lista toda ----------
+const foco = () => { const l = T.dicasCorrida.flatMap(g => g.l).filter(x => x.foco); return l[S().logs().filter(x => x.run).length % l.length]; };
+const dicas = () => { const f = foco(); T.folha('<h2>Como correr melhor</h2><p class="apoio">Pense em uma coisa por corrida.</p>' + T.dicasCorrida.map((g, i) => (i < 2 ? '<span class="mini g co-fig" data-e="P" data-anim="' + (i ? "Caminhada" : "Corrida") + '" data-vivo data-cheio aria-hidden="true"></span>' : "") + '<h3 class="co-gr">' + E(g.g) + '</h3><ul class="co-ds">' + g.l.map(x => "<li" + (x === f ? ' class="ja"' : "") + "><b>" + E(x.t) + (x === f ? "<em>foco de hoje</em>" : "") + "</b><p>" + E(x.x) + "</p>" + (x.y ? "<p>" + E(x.y) + "</p>" : "") + "</li>").join("") + "</ul>").join("") +
+  '<p class="apoio peq">Passos curtos e macios reduzem a carga no joelho e no quadril. Ainda não há prova de que evitem lesão. Fontes: Colégio Americano de Medicina do Esporte, Clínica Mayo e revisões de estudos publicadas entre 2014 e 2025.</p><div class="fl-pe"><button class="bt sup bx" data-faz="fecha">Entendi</button></div>', {}, null, { t: "P" }); };
 
 // ---------- 2. correndo ----------
 const corre = c => { root.innerHTML = '<div data-pl></div>' +
@@ -186,7 +192,7 @@ const semNada = () => { const f = T.folha('<h2>Encerrar a corrida?</h2><p class=
 const sai = () => { S().muda(e => { e.cur = null; }); T.vai("hoje"); };
 const acoes = {
   volta: sai, nada() {},
-  jeito(b) { root.dataset.j = b.dataset.k; S().muda(e => { e.visto = { ...e.visto, corridaJeito: b.dataset.k }; }); },
+  dicas, jeito(b) { root.dataset.j = b.dataset.k; S().muda(e => { e.visto = { ...e.visto, corridaJeito: b.dataset.k }; }); },
   jaCorri() { anota({ titulo: "Anotar corrida", dia: true, botao: "Salvar corrida" }, x => cur() && gravaLivre(x, Date.now())); },
   fimLivre() { const r = run(); if (corrido(r) < 60) return semNada(); const corria = !r.pausa; if (corria) { grava(x => { x.pausa = Date.now(); }); passoLivre(); }
     const quando = run().pausa; anota({ titulo: "Quantos km você correu?", sec: corrido(run()), botao: "Salvar corrida", pe: '<button class="bt sup" data-faz="fecha">Ainda não terminei</button>' }, x => run() && gravaLivre(x, quando), () => { if (corria && run()?.pausa === quando) { grava(x => { x.pausa = null; }); passoLivre(); } }); },
@@ -217,7 +223,7 @@ const acoes = {
 const acorda = () => T.som.acorda(), voltou = () => { if (document.hidden) return; T.som.acorda(); run()?.livre ? passoLivre() : passo(); };
 
 // Usado pelo resumo
-T.corrida = { jeito, anota, contou, perfil, historico, linhaHist, porKm, dataCurta, ico: svg, SONS, comVoz, poeSom, fala, dur,
+T.corrida = { dicas, jeito, anota, contou, perfil, historico, linhaHist, porKm, dataCurta, ico: svg, SONS, comVoz, poeSom, fala, dur,
   // "Encerrei sem querer": até 10 min depois, volta para a corrida como pausa
   podeSeguir: id => ultima?.id === id && Date.now() - ultima.quando < 6e5 && !cur() && ultima.cur.run.i < T.data.corrida(ultima.cur.t, ultima.cur.run.wk).segs.length,
   segue(id) { if (!T.corrida.podeSeguir(id)) return; const u = ultima; S().apagaLog(id); S().muda(e => { e.wk = u.wk; e.cur = u.cur; e.cur.run.pausa ||= u.quando; }); ultima = null; T.vai("correr"); } };
