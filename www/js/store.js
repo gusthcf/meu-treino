@@ -126,6 +126,8 @@ const R = T.regras = {
     const pri = reps[0], pior = Math.min(...reps), salto = p / (inv ? Math.max(1, corpo - kg) : kg), topo = salto > .1 + 1e-9 ? pior >= hi : pri >= hi && pior >= hi - (tempo ? 5 : 2);
     const sobe = { kg: red(inv ? Math.max(0, kg - p) : kg + p), reps: lo, tipo: "sobe" };
     if (topo && sobra !== 0 && !(inv && !kg)) return sobe;
+    // As que fez e as que ainda davam, somadas: 8 feitas + 3 de sobra valem o mesmo que 10 feitas + 1 de sobra
+    if (!tempo && sobra && pior >= lo && salto <= .2 + 1e-9 && pior + sobra > hi && !(inv && !kg)) return sobe;
     if (sobra >= 5 && pior >= (salto > .2 ? hi : lo) && !(inv && !kg)) return sobe; // estava leve. Salto grande demais ainda pede o topo
     if (pri < lo) { const b = inv ? red(Math.min(corpo, kg + p)) : menos; return { kg: b, reps: lo, tipo: b === kg ? "mantem" : "baixa" }; }
     if (pior < lo) return { kg, reps: lo, tipo: "mantem", maisDescanso: 30 };
@@ -150,17 +152,18 @@ const R = T.regras = {
     if (f.tipo === "leve") { const kg = B?.kg ?? U.kg; return alvoLeve("Semana leve: " + (kg == null ? "" : com(kg) + ", ") + lo + " " + un + (kg == null || tempo ? ", com folga" : " e 4 de sobra")); }
     if (f.tipo === "retomada") {
       if (U.kg == null && B?.kg == null) return da("retoma", null, lo, `${f.novo ? "Comece leve" : "Retomada"}: ${lo} ${un}, com folga`);
-      const pri = U.reps[0], pesou = U.tipo === "retomada" && (pri < lo || (U.sobra != null && U.sobra <= 1)), menos = U.kg == null ? null : inv ? red(Math.min(corpo, U.kg + p(U.kg))) : R.menos(nome, U.kg, e);
+      // Folga de verdade: a sobra respondida mais o que passou do pedido. Pediu 6, fez 8 e ainda davam 3: folga de 5
+      const pri = U.reps[0], folga = U.sobra == null ? null : U.sobra + (tempo || !U.reps.length ? 0 : Math.max(0, Math.min(...U.reps) - lo)), pesou = U.tipo === "retomada" && (pri < lo || (folga != null && folga <= 1)), menos = U.kg == null ? null : inv ? red(Math.min(corpo, U.kg + p(U.kg))) : R.menos(nome, U.kg, e);
       if (B?.kg != null) { const cheio = R.parte(nome, B.kg, f.pct, e), kg = pesou && U.pct === f.pct && !pesa(menos, cheio) ? menos : cheio; return da("retoma", kg, lo, `Retomada: ${com(kg)}, ${lo} ${un} e ${sobra} de sobra`); }
       // Nunca treinou completo com ele: não há de onde tirar a porcentagem, então vale só a sobra
       if (pesou) return da("baixa", menos, lo, `Pesou da última vez. ${inv ? "Use " : "Baixe para "}${com(menos)} e pare com ${sobra} de sobra`);
-      const salto = p(U.kg) / (inv ? corpo - U.kg : U.kg); if (U.sobra >= 5 && salto <= .2 && !(inv && !U.kg)) { const kg = inv ? red(Math.max(0, U.kg - p(U.kg))) : R.mais(nome, U.kg, e); return da("sobe", kg, lo, `Estava leve. ${inv ? "Baixe a ajuda para " + kgTxt(kg) : "Suba para " + kgTxt(kg)} e pare com ${sobra} de sobra`); }
+      const salto = p(U.kg) / (inv ? corpo - U.kg : U.kg); if (U.sobra && folga >= 5 && salto <= .2 && !(inv && !U.kg)) { const kg = inv ? red(Math.max(0, U.kg - p(U.kg))) : R.mais(nome, U.kg, e); return da("sobe", kg, lo, `Estava leve. ${inv ? "Baixe a ajuda para " + kgTxt(kg) : "Suba para " + kgTxt(kg)} e pare com ${sobra} de sobra`); }
       return da("retoma", U.kg, lo, `Repita ${com(U.kg)} e pare com ${sobra} de sobra`); }
 
     // Semana completa. Primeiro, a volta da retomada
     if (mudou) return da("primeira", B.kg, lo, `Faixa nova: comece com ${com(B.kg)} e ${lo} ${un}`);
     if (U.tipo === "retomada") { const falhou = U.reps[0] < lo;
-      if (!B) { if (U.kg != null && U.reps.length && !falhou) { const s = p(U.kg) / (inv ? Math.max(1, corpo - U.kg) : U.kg); if (s <= .1 + 1e-9 && (U.sobra ?? 3) >= 3 && Math.min(...U.reps) >= lo && !(inv && !U.kg)) { const kg = inv ? red(Math.max(0, U.kg - p(U.kg))) : R.mais(nome, U.kg, e); return da("sobe", kg, lo, `Acabou a retomada. ${inv ? "Baixe a ajuda para " : "Suba para "}${kgTxt(kg)} e pare com ${sobra} de sobra`); } }
+      if (!B) { if (U.kg != null && U.reps.length && !falhou) { const s = p(U.kg) / (inv ? Math.max(1, corpo - U.kg) : U.kg); if (s <= .1 + 1e-9 && (U.sobra == null ? 3 : U.sobra + (tempo ? 0 : Math.min(...U.reps) - lo)) >= 3 && Math.min(...U.reps) >= lo && !(inv && !U.kg)) { const kg = inv ? red(Math.max(0, U.kg - p(U.kg))) : R.mais(nome, U.kg, e); return da("sobe", kg, lo, `Acabou a retomada. ${inv ? "Baixe a ajuda para " : "Suba para "}${kgTxt(kg)} e pare com ${sobra} de sobra`); } }
         B = U; }
       else if (B.kg != null && U.kg != null) {
         if (falhou && U.kg === B.kg) { const m = inv ? red(Math.min(corpo, U.kg + p(U.kg))) : R.menos(nome, U.kg, e); return m === U.kg ? da("mantem", m, lo, `Repita ${com(m)} e busque ${lo} ${un}`) : da("baixa", m, lo, `${inv ? "Use " : "Baixe para "}${com(m)} e feche ${lo} ${un}`); } // a porcentagem arredondou para a carga cheia
